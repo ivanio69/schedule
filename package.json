@@ -1,6 +1,6 @@
 {
   "name": "schedule",
-  "version": "5.16.0",
+  "version": "5.16.1",
   "private": true,
   "scripts": {
     "dev": "next dev",
@@ -16,7 +16,8 @@
     "test:performance": "node --test tests/performance-runtime.test.mjs tests/schedule-loading.test.mjs tests/task-entrance.test.mjs",
     "measure:startup": "node scripts/measure-startup.mjs",
     "test:assessments": "node --import tsx tests/assessments.integration.ts",
-    "test:birthdays": "node --test tests/birthdays.test.mjs"
+    "test:birthdays": "node --test tests/birthdays.test.mjs",
+    "test:push": "node --test tests/push-delivery.test.mjs"
   },
   "dependencies": {
     "@heroui/react": "^3.2.2",

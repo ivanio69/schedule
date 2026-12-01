@@ -71,7 +71,7 @@ export async function changeSeminar(input: {
       $set: { topics: list.topics.map(t => t.id === topic.id ? { ...t, studentIds: ids } : t) },
       $inc: { revision: 1 },
     });
-    if(result.modifiedCount){if(input.action==="claim"&&topic.studentIds.length){const p=(await getPeople()).find(x=>x.id===input.studentId);void sendPush(topic.studentIds,"seminarParticipants",{title:"Новый участник семинара",body:`${p?.name??"Кто-то"} присоединился к теме «${topic.title}»`,url:"/seminars"})}return{ok:true};}
+    if(result.modifiedCount){if(input.action==="claim"&&topic.studentIds.length){const p=(await getPeople()).find(x=>x.id===input.studentId);await sendPush(topic.studentIds,"seminarParticipants",{title:"Новый участник семинара",body:`${p?.name??"Кто-то"} присоединился к теме «${topic.title}»`,url:"/seminars"})}return{ok:true};}
   }
   return { error: "Записи изменились. Попробуй ещё раз", status: 409 };
 }
