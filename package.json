@@ -1,6 +1,6 @@
 {
   "name": "schedule",
-  "version": "5.16.1",
+  "version": "5.17.0",
   "private": true,
   "scripts": {
     "dev": "next dev",
@@ -17,7 +17,8 @@
     "measure:startup": "node scripts/measure-startup.mjs",
     "test:assessments": "node --import tsx tests/assessments.integration.ts",
     "test:birthdays": "node --test tests/birthdays.test.mjs",
-    "test:push": "node --test tests/push-delivery.test.mjs"
+    "test:push": "node --test tests/push-delivery.test.mjs",
+    "test:parody": "node --import tsx tests/parody.unit.ts && node --import tsx tests/parody.integration.ts"
   },
   "dependencies": {
     "@heroui/react": "^3.2.2",

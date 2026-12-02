@@ -1,0 +1,27 @@
+name: Parody draw
+on:
+  pull_request:
+    paths:
+      - 'app/api/**/parody/**'
+      - 'app/api/parody/**'
+      - 'app/parody/**'
+      - 'app/admin/parody/**'
+      - 'components/*Parody*'
+      - 'lib/parody*'
+      - 'tests/parody*'
+      - '.github/workflows/parody.yml'
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+      - run: node --import tsx tests/parody.unit.ts
+      - run: node --import tsx tests/parody.integration.ts
+      - run: npx eslint components/ParodyDraw.tsx components/DashboardParodyButton.tsx components/AdminParodyDraw.tsx app/api/parody/route.ts app/api/admin/parody/route.ts lib/parody-draw.ts lib/parody-xlsx.ts tests/parody*.ts

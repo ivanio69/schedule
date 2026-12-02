@@ -34,6 +34,7 @@ import DashboardAssessmentsButton from "@/components/DashboardAssessmentsButton"
 import type { Assessment } from "@/lib/assessments";
 const AssessmentDetails = dynamic(() => import("@/components/AssessmentDetails"));
 import DashboardArchiveButton from "@/components/DashboardArchiveButton";
+import DashboardParodyButton from "@/components/DashboardParodyButton";
 import type { AttendanceReport } from "@/lib/attendance";
 const PERSON_KEY = "schedule_person_id";
 const mins = (v: string) => {
@@ -671,6 +672,7 @@ export default function DashboardV2() {
         )}
       </section>
       <DashboardAssessmentsButton/>
+      <DashboardParodyButton/>
       <DashboardArchiveButton/>
     </main>
   );
