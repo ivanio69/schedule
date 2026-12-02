@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
 
-type AdminTab = "assessments" | "archive" | "schedule" | "people" | "individuals" | "seminars" | "rehearsals" | "notifications" | "announcements" | "quotes" | "analytics" | "diagnostics";
+type AdminTab = "parody" | "assessments" | "archive" | "schedule" | "people" | "individuals" | "seminars" | "rehearsals" | "notifications" | "announcements" | "quotes" | "analytics" | "diagnostics";
 
 type NavItem = {
   value: AdminTab;
@@ -24,6 +24,7 @@ const GROUPS: { label: string; items: NavItem[] }[] = [
       { value: "seminars", label: "Семинары", short: "Семинары", icon: "book" },
       { value: "rehearsals", label: "Репетиции", short: "Репетиции", icon: "music" },
       { value: "archive", label: "Архив", short: "Архив", icon: "book" },
+      { value: "parody", label: "Жеребьёвка пародий", short: "Пародии", icon: "people" },
     ],
   },
   {
@@ -58,6 +59,7 @@ function Icon({ name }: { name: NavItem["icon"] }) {
 }
 
 function resolveActive(pathname: string, tab: string | null): AdminTab {
+  if (pathname.startsWith("/admin/parody")) return "parody";
   if (pathname.startsWith("/admin/assessments")) return "assessments";
   if (pathname.startsWith("/admin/archive")) return "archive";
   if (pathname.startsWith("/admin/rehearsals")) return "rehearsals";
@@ -145,7 +147,7 @@ export default function AdminSidebarNavigation() {
           <p>{group.label}</p>
           {group.items.map(item => <Link
             key={item.value}
-            href={item.value === "assessments" ? "/admin/assessments" : item.value === "archive" ? "/admin/archive" : `/admin?tab=${item.value}`}
+            href={item.value === "parody" ? "/admin/parody" : item.value === "assessments" ? "/admin/assessments" : item.value === "archive" ? "/admin/archive" : `/admin?tab=${item.value}`}
             className={active === item.value ? "is-active" : ""}
             aria-current={active === item.value ? "page" : undefined}
             title={collapsed ? item.label : undefined}
