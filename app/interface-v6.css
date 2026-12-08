@@ -1,0 +1,214 @@
+/* V6: shared visual foundation. Feature styles and behavior stay with their owners. */
+html[data-theme="dark"] {
+  --base-bg:#121417; --base-surface:#1b1e23; --base-surface-raised:#22262d;
+  --base-surface-hover:#292e36; --base-border:#30353e; --base-border-strong:#505966;
+  --base-text:#eef0f4; --base-muted:#a1a8b5; --base-muted-strong:#c6cbd4;
+  --neutral-accent:#a5a1ff; --neutral-accent-text:#19182e;
+  --danger:#f3a0b0; --success:#9ed4b5;
+  --shadow-card:0 1px 2px #0000000c;
+}
+html[data-theme="light"] {
+  --base-bg:#f5f6f9; --base-surface:#ffffff; --base-surface-raised:#eef0f5;
+  --base-surface-hover:#e7eaf1; --base-border:#dadee7; --base-border-strong:#aab1bf;
+  --base-text:#232632; --base-muted:#616977; --base-muted-strong:#454d5c;
+  --neutral-accent:#6254c7; --neutral-accent-text:#ffffff;
+  --shadow-card:0 1px 2px #20263706;
+}
+html[data-theme] {
+  --bg:var(--base-bg); --surface:var(--base-surface);
+  --surface-raised:var(--base-surface-raised); --surface-hover:var(--base-surface-hover);
+  --border:var(--base-border); --border-strong:var(--base-border-strong);
+  --text:var(--base-text); --muted:var(--base-muted); --muted-strong:var(--base-muted-strong);
+  --radius-sm:10px; --radius-md:16px; --radius-lg:20px;
+  --schedule-time-width:58px;
+}
+body {
+  background:radial-gradient(ellipse 75% 38% at 90% 0%,color-mix(in srgb,var(--accent) 3%,transparent),transparent 80%),var(--bg);
+  line-height:1.5; letter-spacing:-.012em;
+}
+.ambient-silhouettes { position:absolute; inset:0; width:100%; height:100%; color:var(--accent); opacity:.12; }
+.ambient-background[data-loading="true"] .ambient-silhouettes { visibility:hidden; }
+html[data-theme="light"] .ambient-silhouettes { opacity:.09; }
+body .ambient-background:not([data-loading="true"]) .ambient-spots { opacity:.28; }
+
+/* A single quiet surface vocabulary across student and management screens. */
+body :is(.settings-section,.settings-page-row,.admin-card,.seminar-list,.seminar-create,.student-slots-list,.student-slots-mine article,.admin-list-card,.admin-unified .admin-list-card,.admin-unified .admin-form-panel) {
+  background:var(--surface) !important; border-color:var(--border) !important;
+  border-radius:var(--radius-md); box-shadow:none;
+}
+body :is(.admin-input,.seminars input,.seminars select,.seminars textarea) {
+  color:var(--text); background:var(--surface-raised); border-color:var(--border); border-radius:12px;
+}
+body :is(.admin-primary,.admin-secondary,.icon-button,.add-rehearsal-button) { min-height:44px; }
+body :is(.day-tabs,.admin-modebar,.preference-switch) { background:var(--surface); border-color:var(--border); box-shadow:none; }
+body :is(.dashboard-v2 h1,.schedule-header h1,.seminars-client h1,.student-slots>header h1,.settings-page h1) {
+  font-weight:700; letter-spacing:-.045em; line-height:1.12;
+}
+body :is(.dashboard-v2-head,.schedule-header,.settings-page-head) { margin-bottom:24px; }
+body .dashboard-v2 .dashboard-focus,
+body .dashboard-event-v2.current {
+  background:var(--surface) !important; border-color:var(--border) !important;
+  box-shadow:inset 3px 0 var(--accent) !important;
+}
+body .dashboard-stats article { background:transparent !important; box-shadow:none; }
+
+/* Narrow, consistent two-line time rail for every event type, at every width. */
+body :is(.schedule-card,.rehearsal-card) {
+  grid-template-columns:var(--schedule-time-width) minmax(0,1fr) !important;
+  border-radius:var(--radius-md); min-width:0;
+}
+body .schedule-shell :is(.schedule-card,.rehearsal-card) {
+  background:var(--surface); box-shadow:none; border-color:var(--border);
+}
+body .schedule-shell .rehearsal-card { box-shadow:inset 3px 0 var(--rehearsal); }
+body .schedule-card__time,
+body .schedule-shell .schedule-card__time {
+  display:flex; flex-direction:column; justify-content:center; align-items:center;
+  gap:4px; padding:16px 5px; background:transparent; border-right:0;
+  min-width:0; font-variant-numeric:tabular-nums; white-space:nowrap; line-height:1.35;
+}
+body .schedule-card__time>:is(span,strong),
+body .schedule-shell .rehearsal-card.is-non-participant .schedule-card__time>span {
+  font-size:12px; font-weight:600; letter-spacing:-.025em;
+}
+body .schedule-card__time>:last-child { color:var(--muted); font-weight:450; }
+body .schedule-shell .schedule-card__body { padding:16px 16px 16px 10px; }
+body .schedule-shell .schedule-card__title { align-items:flex-start; flex-wrap:wrap; gap:6px; }
+body .schedule-shell .schedule-card__title h2 { flex-basis:100%; font-size:16px; line-height:1.4; font-weight:600; }
+body .schedule-shell .schedule-card__meta { margin-top:7px; color:var(--muted); font-size:12px; line-height:1.5; }
+body .schedule-shell .rehearsal-card.is-non-participant .schedule-card__body { padding:12px 16px 12px 10px; }
+body .group-badge { border:0; border-radius:6px; background:var(--surface-raised); font-size:10px; }
+body .card-kind-badge { height:18px; font-weight:600; font-size:9px; letter-spacing:.03em; }
+body .add-rehearsal-button { border:1px solid var(--accent); background:var(--accent); color:var(--accent-text); border-radius:12px; font-weight:600; }
+
+/* Icon-only navigation remains mounted during page transitions. */
+body .app-navigation.app-navigation {
+  background:var(--surface) !important; border:1px solid var(--border) !important;
+  border-radius:20px; box-shadow:0 8px 32px #00000014; backdrop-filter:none;
+}
+body .app-navigation.navigation-labelled.navigation-icons-only a { border-radius:13px; }
+body .app-navigation.app-navigation a.is-active { color:var(--accent-text); background:var(--accent); }
+body .app-navigation.app-navigation a .app-navigation-label { display:none !important; }
+
+/* A direct profile entry keeps the day header useful without another toolbar. */
+body .dashboard-v2-head { align-items:center; }
+.dashboard-profile-link {
+  display:grid; place-items:center; flex:none; width:44px; height:44px;
+  border:1px solid color-mix(in srgb,var(--accent) 22%,var(--border)); border-radius:50%;
+  color:var(--accent); background:var(--accent-soft); text-decoration:none; font-size:14px; font-weight:600;
+}
+.dashboard-profile-link:hover { border-color:var(--accent); }
+body .dashboard-section-head { gap:16px; }
+body .dashboard-section-head h2 { font-size:20px; font-weight:600; }
+body .dashboard-section-head a { min-height:44px; display:inline-flex; align-items:center; font-size:12px; }
+body .dashboard-seminar-card { padding:18px; border-radius:16px; box-shadow:none; background:var(--surface) !important; border-color:var(--border) !important; }
+body .dashboard-seminar-card strong { font-weight:600; line-height:1.45; }
+body .dashboard-empty { padding:20px; border:1px dashed var(--border); border-radius:16px; background:transparent; color:var(--muted); line-height:1.6; }
+
+/* Event details share one quiet hierarchy in both dialog implementations. */
+body .details-modal { background:var(--surface); border-color:var(--border); box-shadow:0 24px 80px #00000038; }
+body .details-modal--rehearsal { --modal-color:var(--rehearsal); background:var(--surface); border-color:var(--border); }
+body .details-modal__header { padding-bottom:16px; }
+body .details-modal__list>div { grid-template-columns:110px minmax(0,1fr); gap:16px; padding:14px 0; }
+body .details-modal__list dt { font-size:12px; }
+body .details-modal__list dd { font-size:14px; overflow-wrap:anywhere; }
+body .details-modal__share { flex-wrap:wrap; gap:8px; margin-top:20px; }
+body .details-modal__share button { min-height:44px; padding:10px 12px; font-size:12px; font-weight:500; }
+body .details-modal__share>span { flex-basis:100%; font-size:12px; }
+body .details-modal__actions { flex-wrap:wrap; gap:10px; }
+body .details-modal__actions>:is(a,button) { min-height:44px; }
+body .event-timing { padding:16px; background:var(--surface-raised); border-color:var(--border); }
+.event-participation { display:flex; flex-wrap:wrap; justify-content:space-between; gap:8px; margin:18px 0; color:var(--muted); font-size:12px; }
+.event-participation .is-participating { color:var(--muted-strong); }
+.event-participation .is-participating::before { content:""; display:inline-block; width:6px; height:6px; margin:0 7px 1px 0; border-radius:50%; background:var(--rehearsal); }
+.event-detail-tabs { display:flex; gap:4px; padding:4px; margin:18px 0 20px; border:1px solid var(--border); border-radius:12px; background:var(--surface-raised); }
+.event-detail-tabs button { flex:1; min-width:0; min-height:40px; padding:8px 6px; border:0; border-radius:8px; color:var(--muted-strong); background:transparent; font:inherit; font-size:12px; cursor:pointer; }
+.event-detail-tabs button[aria-selected="true"] { color:var(--accent-text); background:var(--accent); }
+.event-detail-people { display:grid; gap:0; list-style:none; margin:0; padding:0; }
+.event-detail-people li { display:flex; align-items:center; gap:12px; padding:12px 0; border-bottom:1px solid var(--border); }
+.event-detail-people li>span { display:grid; place-items:center; flex:none; width:36px; height:36px; border-radius:50%; color:var(--muted-strong); background:var(--surface-raised); font-size:12px; }
+.event-detail-people strong { min-width:0; overflow-wrap:anywhere; font-size:14px; font-weight:500; }
+.event-detail-empty { margin:20px 0; color:var(--muted); font-size:14px; }
+body .details-modal__schedule { margin-top:0; padding-top:0; border:0; }
+body .details-modal__schedule-head { margin-bottom:14px; }
+body .details-modal__schedule-head>span { font-size:11px; font-weight:600; letter-spacing:.04em; }
+body .details-modal__schedule-head>strong { font-size:12px; }
+body .event-timeline { display:grid; gap:10px; }
+body .event-timeline__item { grid-template-columns:46px minmax(0,1fr); padding:14px 12px; border:1px solid var(--border); border-radius:12px; background:var(--surface); box-shadow:inset 2px 0 var(--rehearsal); }
+body .event-timeline__time { font-variant-numeric:tabular-nums; }
+body .event-timeline__time strong { font-size:12px; }
+body .event-timeline__time small { font-size:11px; }
+body .event-timeline__item.is-current { background:color-mix(in srgb,var(--rehearsal) 5%,var(--surface)); border-color:color-mix(in srgb,var(--rehearsal) 35%,var(--border)); }
+body .event-timeline__title>strong { font-size:14px; font-weight:550; }
+body .event-timeline__people>summary { min-height:36px; padding-block:8px; font-size:12px; cursor:pointer; }
+body .settings-admin-link { margin-top:12px; }
+body .settings-logout { margin-top:20px; background:transparent; border-color:var(--border); }
+
+/* Seminar topics and appointments use the same readable list rhythm. */
+body .seminars h2 { font-size:18px; font-weight:600; }
+body .seminars button { min-height:44px; font-size:12px; font-weight:550; }
+body .seminars button.seminar-primary:hover:not(:disabled) { color:var(--accent-text); background:color-mix(in srgb,var(--accent) 90%,var(--surface)); }
+body .seminars .seminar-summary { padding:18px; background:transparent; }
+body .seminar-summary-text strong { font-size:16px; font-weight:600; }
+body .seminar-summary-text small { font-size:12px; }
+body .seminar-summary-count { border-color:var(--border); font-size:11px; }
+body .seminar-list-mine { box-shadow:inset 3px 0 var(--seminar); }
+body .seminar-mine-badge { border-radius:7px; font-weight:600; font-size:10px; }
+body .seminar-topic { padding:18px; gap:12px; }
+body .seminar-topic-info h4 { font-size:14px; font-weight:550; }
+body .seminar-topic-info p { font-size:12px; }
+body .seminar-number,body .seminar-capacity { color:var(--muted); font-size:12px; }
+body .seminar-empty { min-height:200px; border-color:var(--border); }
+body .seminar-empty p { font-size:14px; }
+body .student-slots>header { align-items:center; }
+body .student-slots>header>strong { border-color:var(--border); border-radius:12px; background:var(--surface-raised); color:var(--individual); font-variant-numeric:tabular-nums; }
+body .student-slots-mine article { grid-template-columns:minmax(0,1fr) auto; padding:16px; border-radius:14px; box-shadow:inset 2px 0 var(--individual); }
+body .student-slots-mine article>div { min-width:0; }
+body .student-slots-mine article strong { font-size:15px; font-weight:600; }
+body .student-slots-mine article small,body .student-slots-mine article span { font-size:12px; line-height:1.5; }
+body .student-slots button { min-height:44px; padding:10px 12px; border-radius:10px; font-size:12px; font-weight:550; }
+body .student-slot-subjects h3,body .student-slots-mine h3 { margin-bottom:12px; font-size:17px; font-weight:600; }
+body .student-slots-list article { grid-template-columns:104px minmax(0,1fr) 40px auto; padding:16px; }
+body .student-slot-date { align-self:start; font-variant-numeric:tabular-nums; }
+body .student-slot-date>strong { color:var(--muted-strong); font-size:12px; font-weight:500; }
+body .student-slot-date .student-slot-times { display:flex; flex-direction:column; gap:3px; margin-top:4px; color:var(--text); font-size:12px; }
+body .student-slot-times time:last-child { color:var(--muted); }
+body .student-slot-info>span { font-size:13px; }
+body .student-slot-info>small,body .student-slot-students { font-size:12px; line-height:1.5; }
+body .student-slot-capacity,body .student-slot-full { color:var(--muted); font-size:12px; font-weight:500; }
+body .student-slots-empty { min-height:220px; background:transparent; }
+body .student-slots-empty p { font-size:14px; }
+body .student-slots-message { padding:14px 16px; color:var(--muted-strong); background:var(--surface); font-size:13px; }
+
+/* Management stays dense, with controls that remain readable and easy to hit. */
+body .admin-header-new h1 { font-size:clamp(28px,4vw,38px); line-height:1.15; font-weight:650; letter-spacing:-.04em; }
+body .admin-header-new p { font-size:13px; line-height:1.6; }
+body .admin-unified :is(.admin-stat,.admin-statistics-card,.admin-lesson-new) { background:var(--surface); border-color:var(--border); box-shadow:none; border-radius:14px; }
+body .admin-unified .admin-lesson-summary { min-height:76px; }
+body .admin-unified .admin-input { min-height:44px; padding:11px 12px; font-size:14px; }
+body .admin-unified :is(.admin-primary,.admin-secondary) { min-height:44px; font-size:13px; font-weight:550; }
+
+@media(max-width:650px) {
+  html[data-theme] { --schedule-time-width:50px; }
+  body :is(.dashboard-v2:not(.dashboard-choose),.schedule-shell,.seminars-client,.student-slots,.settings-page) {
+    width:calc(100% - 32px); padding-top:max(24px,env(safe-area-inset-top)) !important;
+  }
+  body .schedule-shell .schedule-card__body { padding:14px 12px 14px 8px; }
+  body .schedule-shell .schedule-card__title h2 { font-size:15px; }
+  body .schedule-shell .schedule-card__title-row { gap:8px; }
+  body .schedule-card__time>:is(span,strong) { font-size:11px; }
+  body .details-modal__list>div { grid-template-columns:86px minmax(0,1fr); gap:12px; }
+  body .details-modal { padding-bottom:calc(24px + env(safe-area-inset-bottom)); box-shadow:none; }
+  body .seminars :is(input,select,textarea) { font-size:16px; }
+  body .seminar-topic { padding:16px 14px; }
+  body .student-slots-list article { grid-template-columns:66px minmax(0,1fr) auto; gap:12px; }
+  body .student-slot-date { grid-column:1; grid-row:1 / span 2; }
+  body .student-slot-info { grid-column:2 / -1; }
+  body .student-slot-capacity { grid-column:2; justify-self:start; }
+  body .student-slots-list article>button,body .student-slot-full { grid-column:3; grid-row:2; }
+  body .student-slots-mine article { gap:12px; }
+  body .admin-unified .admin-input { font-size:16px; }
+}
+@media(prefers-reduced-motion:reduce) {
+  .ambient-silhouettes { transition:none; }
+}

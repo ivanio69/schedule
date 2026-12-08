@@ -1,7 +1,7 @@
 {
-  "release": "5.17.1",
-  "dev": 1,
-  "pr": 108,
-  "majorBasePr": 68,
-  "channel": "hotfix"
+  "release": "6.0.0",
+  "dev": 3,
+  "pr": 109,
+  "majorBasePr": 109,
+  "channel": "major"
 }

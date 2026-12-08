@@ -135,3 +135,18 @@
 @keyframes task-check-pop { 0% {transform:scale(1)} 45% {transform:scale(1.14)} 100% {transform:scale(1)} }
 @media(max-width:600px) { .dialog { padding:0; } .dialogPanel { width:100%; height:100dvh; max-height:100dvh; border:0; border-radius:0; padding:max(24px,env(safe-area-inset-top)) 18px max(24px,env(safe-area-inset-bottom)); } .dialogHeading { margin-bottom:22px; } .confirm { padding-top:24px; } .deleteActions { grid-template-columns:1fr; } }
 @media(prefers-reduced-motion:reduce) { .checkTarget input:checked { animation:none; } .task>strong,.deadline { transition:none; } }
+
+/* V6: retain the existing dialog motion and focus handling, refine its surfaces. */
+.block { margin-block:26px; }
+.heading h2 { font-size:20px; font-weight:600; }
+.heading h2 span { padding:2px 7px; border-radius:8px; color:var(--muted-strong); background:var(--surface-raised); font-size:11px; }
+.list li { padding-block:13px; }
+.dialogPanel { border-radius:20px; padding:24px; box-shadow:0 24px 80px #00000038; }
+.dialogHeading { padding-bottom:18px; border-bottom:1px solid var(--border); }
+.dialogHeading p { font-size:11px; letter-spacing:.04em; }
+.dialogHeading h2 { font-weight:650; }
+.form input,.form select,.form textarea { color:var(--text); background:var(--surface-raised); }
+@media(max-width:600px) {
+  .dialogPanel { padding:max(24px,env(safe-area-inset-top)) 18px calc(24px + env(safe-area-inset-bottom)); border-radius:0; }
+  .form input,.form select,.form textarea { font-size:16px; }
+}

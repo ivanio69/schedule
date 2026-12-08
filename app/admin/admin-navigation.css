@@ -79,3 +79,17 @@ body:has(.admin-sidebar.is-collapsed) .admin-layout-main{margin-left:88px}
 @media(prefers-reduced-motion:reduce){
   .admin-layout-main,.admin-sidebar,.admin-sidebar-backdrop,.admin-sidebar-group>a,.admin-sidebar-footer>a{transition:none!important}
 }
+
+/* V6 management shell. The existing collapse and mobile drawer behavior stays. */
+.admin-sidebar{background:var(--surface);box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none}
+.admin-sidebar-label{font-size:12px;font-weight:550}
+.admin-sidebar-brand-copy small{font-size:11px}
+.admin-sidebar-group>p{font-size:10px;font-weight:600;letter-spacing:.06em}
+.admin-sidebar-group>a,.admin-sidebar-footer>a{min-height:44px}
+.admin-mobile-bar{background:var(--surface);box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none}
+@media(max-width:900px){
+  .admin-mobile-bar{top:calc(8px + env(safe-area-inset-top))}
+  .admin-layout-main{padding-top:calc(68px + env(safe-area-inset-top))}
+  body:has(.dev-environment-banner) .admin-mobile-bar{top:calc(48px + env(safe-area-inset-top))}
+  body:has(.dev-environment-banner) .admin-layout-main{padding-top:calc(108px + env(safe-area-inset-top))}
+}

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useId, useState, type KeyboardEvent } from "react";
 import type { Lesson, Rehearsal } from "@/lib/schedule";
 import type { ScheduleIndividualLesson } from "@/components/IndividualLessonCard";
 import EventTiming from "@/components/EventTiming";
@@ -39,6 +39,22 @@ function noteKey(details: EventDetails) {
 
 export default function EventDetailsContent({ details, lessonDate, creatorId, personName, onEditRehearsal, onDeleteRehearsal }: Props) {
   const [notice, setNotice] = useState("");
+  const tabsId = useId();
+  type RehearsalTab = "blocks" | "people" | "description";
+  const [selectedTab, setSelectedTab] = useState<{ id: string; tab: RehearsalTab } | null>(null);
+  const rehearsal = details.type === "rehearsal" ? details.item : null;
+  const tab = rehearsal && selectedTab?.id === rehearsal.id ? selectedTab.tab : rehearsal?.blocks?.length ? "blocks" : "description";
+  const selectTab = (next: RehearsalTab) => { if (rehearsal) setSelectedTab({ id: rehearsal.id, tab: next }); };
+  const navigateTabs = (event: KeyboardEvent<HTMLDivElement>) => {
+    if (!["ArrowLeft", "ArrowRight", "Home", "End"].includes(event.key)) return;
+    const buttons = Array.from(event.currentTarget.querySelectorAll<HTMLButtonElement>('[role="tab"]'));
+    const index = buttons.indexOf(event.target as HTMLButtonElement);
+    if (index < 0) return;
+    event.preventDefault();
+    const next = event.key === "Home" ? 0 : event.key === "End" ? buttons.length - 1 : (index + (event.key === "ArrowRight" ? 1 : -1) + buttons.length) % buttons.length;
+    buttons[next]?.focus();
+    buttons[next]?.click();
+  };
   const spectator = details.type === "rehearsal" && !isRehearsalParticipant(details.item, creatorId, personName);
   const date = details.type === "lesson" ? lessonDate : details.item.date;
   const today = (() => { const now = new Date(); return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`; })();
@@ -100,6 +116,20 @@ export default function EventDetailsContent({ details, lessonDate, creatorId, pe
       blocks={details.type === "rehearsal" ? details.item.blocks : undefined}
       cancelled={details.type === "lesson" && details.item.occurrence?.status === "cancelled"}
     />}
+    {rehearsal && <>
+      <div className="event-participation"><span className={spectator ? "" : "is-participating"}>{spectator ? "Вы не участвуете" : "Вы участвуете"}</span><span>{getRehearsalAudienceNames(rehearsal).length} участн.</span></div>
+      <div className="event-detail-tabs" role="tablist" aria-label="Разделы репетиции" onKeyDown={navigateTabs}>
+        {([["blocks", "Блоки"], ["people", "Участники"], ["description", "Описание"]] as const).map(([value, label]) => <button key={value} type="button" role="tab" id={`${tabsId}-${value}-tab`} aria-controls={`${tabsId}-${value}`} aria-selected={tab === value} tabIndex={tab === value ? 0 : -1} onClick={() => selectTab(value)}>{label}</button>)}
+      </div>
+      <section role="tabpanel" id={`${tabsId}-blocks`} aria-labelledby={`${tabsId}-blocks-tab`} tabIndex={0} hidden={tab !== "blocks"}>
+        {rehearsal.blocks?.length ? <RehearsalTimeline rehearsal={rehearsal} personName={personName}/> : <p className="event-detail-empty">В этой репетиции пока нет отдельных блоков.</p>}
+      </section>
+      <section role="tabpanel" id={`${tabsId}-people`} aria-labelledby={`${tabsId}-people-tab`} tabIndex={0} hidden={tab !== "people"}>
+        <ul className="event-detail-people">{getRehearsalAudienceNames(rehearsal).map(name => <li key={name}><span aria-hidden="true">{name.trim().split(/\s+/).slice(0, 2).map(part => part[0]).join("")}</span><strong>{name}</strong></li>)}</ul>
+        {!getRehearsalAudienceNames(rehearsal).length && <p className="event-detail-empty">Участники не указаны.</p>}
+      </section>
+    </>}
+    <div role={rehearsal ? "tabpanel" : undefined} id={rehearsal ? `${tabsId}-description` : undefined} aria-labelledby={rehearsal ? `${tabsId}-description-tab` : undefined} tabIndex={rehearsal ? 0 : undefined} hidden={!!rehearsal && tab !== "description"}>
     <dl className="details-modal__list">
       <div><dt>Дата</dt><dd>{formatDate(date)}</dd></div>
       {details.type === "lesson" ? <>
@@ -118,14 +148,10 @@ export default function EventDetailsContent({ details, lessonDate, creatorId, pe
         <div><dt>Моё участие</dt><dd>{isRehearsalParticipant(details.item, creatorId, personName) ? "Вы участвуете" : "Вы не участвуете"}</dd></div>
         <div><dt>Автор</dt><dd>{details.item.creatorName ?? "Автор не указан"}</dd></div>
         <div><dt>Ответственный</dt><dd>{details.item.responsible}</dd></div>
-        <div><dt>Участники</dt><dd className="details-modal__participants">
-          {getRehearsalAudienceNames(details.item).length
-            ? getRehearsalAudienceNames(details.item).map(name => <span key={name}>{name}</span>)
-            : <span>Не указаны</span>}
-        </dd></div>
         <div><dt>Заметки</dt><dd>{details.item.notes?.trim() || "Нет заметок"}</dd></div>
       </>}
     </dl>
+    </div>
     {details.type === "lesson" && <LessonAttendanceQuickActions
       date={date}
       lessonKey={details.item.occurrence?.key}
@@ -140,7 +166,6 @@ export default function EventDetailsContent({ details, lessonDate, creatorId, pe
       {notice && <span role="status">{notice}</span>}
     </div>
     {details.type === "rehearsal" && <>
-      <RehearsalTimeline rehearsal={details.item} personName={personName}/>
       {details.item.creatorId === creatorId && <div className="details-modal__actions">
         {details.item.blocks?.length
           ? <a className="details-modal__edit-button" href={"/schedule/rehearsals/new?edit=" + encodeURIComponent(details.item.id)}>Редактировать график</a>
