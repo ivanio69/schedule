@@ -178,10 +178,10 @@ export default function LoginPage(){
 
       <AnimatePresence mode="wait" initial={false}>
         {method==="openid"&&<motion.div key="openid" className={styles.content} initial={reducedMotion?false:{opacity:0,x:-10}} animate={{opacity:1,x:0}} exit={reducedMotion?undefined:{opacity:0,x:-10}}>
-          <p className={styles.lead}>Основной способ — Telegram OpenID. Telegram сам подтверждает аккаунт, а приложение получает только данные профиля, необходимые для входа.</p>
+          <p className={styles.lead}>Войди через Telegram, чтобы открыть своё расписание, задачи и репетиции.</p>
           <div className={styles.openIdCard}>
             <div className={styles.telegramIcon} aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M21 4 3.8 10.6c-1.2.5-1.2 1.2-.2 1.5l4.4 1.4 1.7 5.1c.2.7.1 1 .9 1 .6 0 .9-.3 1.2-.6l2.1-2 4.4 3.2c.8.5 1.4.2 1.6-.8L22.8 5c.3-1.2-.5-1.7-1.8-1Z"/></svg></div>
-            <div><strong>Telegram OpenID</strong><span>OpenID Connect · PKCE · рекомендуемый способ</span></div>
+            <div><strong>Твой профиль</strong><span>Подтверди вход через Telegram</span></div>
           </div>
           <a className={styles.telegramButton+" "+(!ready?styles.disabled:"")} href={ready?startUrl:undefined}>Войти через Telegram <b>↗</b></a>
           <div className={styles.or}><span>или</span></div>
@@ -196,7 +196,7 @@ export default function LoginPage(){
             {!peopleLoading&&filtered.map(person=><button type="button" key={person.id} disabled={busy} onClick={()=>void requestCode(person)}><i>{person.name.trim().charAt(0).toUpperCase()}</i><strong>{person.name}</strong><b>→</b></button>)}
             {!peopleLoading&&people.length>0&&!filtered.length&&<div className={styles.empty}>Никого не нашли</div>}
           </div>
-          <button type="button" className={styles.back} onClick={backToOpenId}>← Вернуться к OpenID</button>
+          <button type="button" className={styles.back} onClick={backToOpenId}>← К основному входу</button>
         </motion.div>}
 
         {method==="otp"&&otpStep==="link"&&selected&&<motion.div key="otp-link" className={styles.content} initial={reducedMotion?false:{opacity:0,x:10}} animate={{opacity:1,x:0}} exit={reducedMotion?undefined:{opacity:0,x:10}}>
@@ -218,7 +218,7 @@ export default function LoginPage(){
       </AnimatePresence>
 
       {error&&<motion.p className={styles.error} role="alert" initial={{opacity:0,y:5}} animate={{opacity:1,y:0}}>{error}</motion.p>}
-      <footer><span>{method==="openid"?"OpenID Connect":"Одноразовый код · 10 минут"}</span></footer>
+      <footer><span>{method==="openid"?"Расписание группы 214Р":"Одноразовый код · 10 минут"}</span></footer>
     </motion.section>
   </motion.main>;
 }

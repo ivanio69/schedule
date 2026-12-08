@@ -144,6 +144,50 @@ body .event-timeline__people>summary { min-height:36px; padding-block:8px; font-
 body .settings-admin-link { margin-top:12px; }
 body .settings-logout { margin-top:20px; background:transparent; border-color:var(--border); }
 
+/* Seminar topics and appointments use the same readable list rhythm. */
+body .seminars h2 { font-size:18px; font-weight:600; }
+body .seminars button { min-height:44px; font-size:12px; font-weight:550; }
+body .seminars button.seminar-primary:hover:not(:disabled) { color:var(--accent-text); background:color-mix(in srgb,var(--accent) 90%,var(--surface)); }
+body .seminars .seminar-summary { padding:18px; background:transparent; }
+body .seminar-summary-text strong { font-size:16px; font-weight:600; }
+body .seminar-summary-text small { font-size:12px; }
+body .seminar-summary-count { border-color:var(--border); font-size:11px; }
+body .seminar-list-mine { box-shadow:inset 3px 0 var(--seminar); }
+body .seminar-mine-badge { border-radius:7px; font-weight:600; font-size:10px; }
+body .seminar-topic { padding:18px; gap:12px; }
+body .seminar-topic-info h4 { font-size:14px; font-weight:550; }
+body .seminar-topic-info p { font-size:12px; }
+body .seminar-number,body .seminar-capacity { color:var(--muted); font-size:12px; }
+body .seminar-empty { min-height:200px; border-color:var(--border); }
+body .seminar-empty p { font-size:14px; }
+body .student-slots>header { align-items:center; }
+body .student-slots>header>strong { border-color:var(--border); border-radius:12px; background:var(--surface-raised); color:var(--individual); font-variant-numeric:tabular-nums; }
+body .student-slots-mine article { grid-template-columns:minmax(0,1fr) auto; padding:16px; border-radius:14px; box-shadow:inset 2px 0 var(--individual); }
+body .student-slots-mine article>div { min-width:0; }
+body .student-slots-mine article strong { font-size:15px; font-weight:600; }
+body .student-slots-mine article small,body .student-slots-mine article span { font-size:12px; line-height:1.5; }
+body .student-slots button { min-height:44px; padding:10px 12px; border-radius:10px; font-size:12px; font-weight:550; }
+body .student-slot-subjects h3,body .student-slots-mine h3 { margin-bottom:12px; font-size:17px; font-weight:600; }
+body .student-slots-list article { grid-template-columns:104px minmax(0,1fr) 40px auto; padding:16px; }
+body .student-slot-date { align-self:start; font-variant-numeric:tabular-nums; }
+body .student-slot-date>strong { color:var(--muted-strong); font-size:12px; font-weight:500; }
+body .student-slot-date .student-slot-times { display:flex; flex-direction:column; gap:3px; margin-top:4px; color:var(--text); font-size:12px; }
+body .student-slot-times time:last-child { color:var(--muted); }
+body .student-slot-info>span { font-size:13px; }
+body .student-slot-info>small,body .student-slot-students { font-size:12px; line-height:1.5; }
+body .student-slot-capacity,body .student-slot-full { color:var(--muted); font-size:12px; font-weight:500; }
+body .student-slots-empty { min-height:220px; background:transparent; }
+body .student-slots-empty p { font-size:14px; }
+body .student-slots-message { padding:14px 16px; color:var(--muted-strong); background:var(--surface); font-size:13px; }
+
+/* Management stays dense, with controls that remain readable and easy to hit. */
+body .admin-header-new h1 { font-size:clamp(28px,4vw,38px); line-height:1.15; font-weight:650; letter-spacing:-.04em; }
+body .admin-header-new p { font-size:13px; line-height:1.6; }
+body .admin-unified :is(.admin-stat,.admin-statistics-card,.admin-lesson-new) { background:var(--surface); border-color:var(--border); box-shadow:none; border-radius:14px; }
+body .admin-unified .admin-lesson-summary { min-height:76px; }
+body .admin-unified .admin-input { min-height:44px; padding:11px 12px; font-size:14px; }
+body .admin-unified :is(.admin-primary,.admin-secondary) { min-height:44px; font-size:13px; font-weight:550; }
+
 @media(max-width:650px) {
   html[data-theme] { --schedule-time-width:50px; }
   body :is(.dashboard-v2:not(.dashboard-choose),.schedule-shell,.seminars-client,.student-slots,.settings-page) {
@@ -155,6 +199,15 @@ body .settings-logout { margin-top:20px; background:transparent; border-color:va
   body .schedule-card__time>:is(span,strong) { font-size:11px; }
   body .details-modal__list>div { grid-template-columns:86px minmax(0,1fr); gap:12px; }
   body .details-modal { padding-bottom:calc(24px + env(safe-area-inset-bottom)); box-shadow:none; }
+  body .seminars :is(input,select,textarea) { font-size:16px; }
+  body .seminar-topic { padding:16px 14px; }
+  body .student-slots-list article { grid-template-columns:66px minmax(0,1fr) auto; gap:12px; }
+  body .student-slot-date { grid-column:1; grid-row:1 / span 2; }
+  body .student-slot-info { grid-column:2 / -1; }
+  body .student-slot-capacity { grid-column:2; justify-self:start; }
+  body .student-slots-list article>button,body .student-slot-full { grid-column:3; grid-row:2; }
+  body .student-slots-mine article { gap:12px; }
+  body .admin-unified .admin-input { font-size:16px; }
 }
 @media(prefers-reduced-motion:reduce) {
   .ambient-silhouettes { transition:none; }

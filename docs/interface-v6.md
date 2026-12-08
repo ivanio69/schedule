@@ -33,6 +33,21 @@ names, lesson cancellation, profile links and settings disclosure. TypeScript
 passes; changed components have no new ESLint errors. Settings retains its three
 pre-existing hook lint errors (verified against dev1).
 
+## Third implementation (dev3)
+
+- Seminar summaries, topic rows, empty states and controls use the shared list rhythm.
+- Individual booking has readable date/time rails, larger actions and corrected
+  mobile placement; booking/cancellation handlers are unchanged.
+- Archive search, filters and cover cards use calmer surfaces without changing
+  poster aspect ratios, whole-card links, sorting or file previews.
+- Admin and headman navigation use opaque surfaces and readable labels. Mobile
+  bars account for iOS safe areas and the DEV banner.
+- The headman desktop workspace now subtracts sidebar width from its available
+  width instead of extending past the viewport.
+- Login has simpler wording and calmer surfaces; both authentication methods
+  and every existing login handler are preserved.
+- Vercel and all five dev2 workflows passed, including iOS and private tasks.
+
 ## Before merging
 
 This is the first implementation of the approved concept, not a finished migration
