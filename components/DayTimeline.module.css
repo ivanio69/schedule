@@ -94,6 +94,10 @@
 .current .title { font-size:18px; }
 .beforeNow,.afterNow { padding-left:50px; }
 .progressBlock { margin-top:16px; }
+.gapTime { display:flex; flex-direction:column; gap:4px; line-height:1.35; white-space:nowrap; }
+.exception .title { text-decoration:line-through; text-decoration-color:var(--danger); }
+.duration { color:var(--muted); font-size:11px; white-space:nowrap; }
+.dayOverview { margin-bottom:20px; }
 @media(max-width:650px) {
   .row,.gap { grid-template-columns:36px minmax(0,1fr); column-gap:16px; }
   .rows::before { left:43px; }

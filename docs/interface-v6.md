@@ -17,6 +17,22 @@ Light mode, sky colors, event colors and reduced motion remain available.
 - Matching PWA browser chrome and initial theme colors.
 - Release 6.0.0, major channel, starting at dev1.
 
+## Second implementation (dev2)
+
+- Profile header with initials, role, archive and parody links.
+- Native keyboard-accessible settings disclosure groups, with appearance first;
+  all 23 existing settings event handlers remain unchanged.
+- Dashboard profile shortcut, clear Today heading and adjacent assessment/archive links.
+- Rehearsal tabs for blocks, participants and description, including arrow-key,
+  Home/End navigation, associated panels and per-rehearsal selection.
+- Consistent modal, task and rehearsal block surfaces; narrow two-line gap times.
+- Cancellation titles are struck through on the dashboard as well as the schedule.
+
+Server-rendered checks cover rehearsal variants, tab/panel associations, participant
+names, lesson cancellation, profile links and settings disclosure. TypeScript
+passes; changed components have no new ESLint errors. Settings retains its three
+pre-existing hook lint errors (verified against dev1).
+
 ## Before merging
 
 This is the first implementation of the approved concept, not a finished migration
@@ -33,12 +49,16 @@ of every screen. Continue on this PR after reviewing the deployed interface.
 
 ## Validation
 
-TypeScript and ESLint on changed TypeScript files pass. The 19 performance/loading
+TypeScript passes and changed components introduce no ESLint errors. The 19 performance/loading
 checks and 43 archive, PWA, tasks and personal-event checks pass. Webpack production
 compilation and static generation pass using a cached font response and a dummy
 MongoDB URI because this local environment cannot reach Google Fonts and has no
 database configuration. Neither workaround is included in application code.
 
-Full repository ESLint reports 50 errors in existing files outside this change.
+Full repository ESLint reports 50 pre-existing errors; three are in settings, whose
+existing effects have not been changed by this presentation update.
 Interactive visual verification is pending: the local environment denied opening
 a listening port. No claim of browser or device validation is made here.
+The deployed dev1 build and Versioning, Archive and Assessments workflows passed.
+Its preview was opened in the browser and confirmed to require login; authenticated
+screen validation is still pending.

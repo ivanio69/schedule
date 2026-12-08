@@ -606,7 +606,7 @@ export default function DashboardV2() {
       <header data-dashboard-header className="dashboard-v2-head">
         <div>
           <p className="dashboard-kicker">214Р</p>
-          <h1>{nightText ?? `Привет, ${person.name.split(" ")[0]}.`}</h1>
+          <h1>{nightText ?? "Сегодня"}</h1>
           <p>
             {new Intl.DateTimeFormat("ru-RU", {
               weekday: "long",
@@ -615,6 +615,9 @@ export default function DashboardV2() {
             }).format(now)}
           </p>
         </div>
+        <Link href="/settings" className="dashboard-profile-link" aria-label="Профиль и настройки" title={person.name}>
+          {person.name.trim().split(/\s+/).slice(0, 2).map(part => part[0]).join("")}
+        </Link>
       </header>
       <BirthdayGreeting person={person} now={now}/>
       <DashboardAnnouncements personId={person.id} />
@@ -671,8 +674,8 @@ export default function DashboardV2() {
           </div>
         )}
       </section>
-      <DashboardAssessmentsButton/>
       <DashboardParodyButton/>
+      <DashboardAssessmentsButton/>
       <DashboardArchiveButton/>
     </main>
   );

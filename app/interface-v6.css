@@ -90,6 +90,60 @@ body .app-navigation.navigation-labelled.navigation-icons-only a { border-radius
 body .app-navigation.app-navigation a.is-active { color:var(--accent-text); background:var(--accent); }
 body .app-navigation.app-navigation a .app-navigation-label { display:none !important; }
 
+/* A direct profile entry keeps the day header useful without another toolbar. */
+body .dashboard-v2-head { align-items:center; }
+.dashboard-profile-link {
+  display:grid; place-items:center; flex:none; width:44px; height:44px;
+  border:1px solid color-mix(in srgb,var(--accent) 22%,var(--border)); border-radius:50%;
+  color:var(--accent); background:var(--accent-soft); text-decoration:none; font-size:14px; font-weight:600;
+}
+.dashboard-profile-link:hover { border-color:var(--accent); }
+body .dashboard-section-head { gap:16px; }
+body .dashboard-section-head h2 { font-size:20px; font-weight:600; }
+body .dashboard-section-head a { min-height:44px; display:inline-flex; align-items:center; font-size:12px; }
+body .dashboard-seminar-card { padding:18px; border-radius:16px; box-shadow:none; background:var(--surface) !important; border-color:var(--border) !important; }
+body .dashboard-seminar-card strong { font-weight:600; line-height:1.45; }
+body .dashboard-empty { padding:20px; border:1px dashed var(--border); border-radius:16px; background:transparent; color:var(--muted); line-height:1.6; }
+
+/* Event details share one quiet hierarchy in both dialog implementations. */
+body .details-modal { background:var(--surface); border-color:var(--border); box-shadow:0 24px 80px #00000038; }
+body .details-modal--rehearsal { --modal-color:var(--rehearsal); background:var(--surface); border-color:var(--border); }
+body .details-modal__header { padding-bottom:16px; }
+body .details-modal__list>div { grid-template-columns:110px minmax(0,1fr); gap:16px; padding:14px 0; }
+body .details-modal__list dt { font-size:12px; }
+body .details-modal__list dd { font-size:14px; overflow-wrap:anywhere; }
+body .details-modal__share { flex-wrap:wrap; gap:8px; margin-top:20px; }
+body .details-modal__share button { min-height:44px; padding:10px 12px; font-size:12px; font-weight:500; }
+body .details-modal__share>span { flex-basis:100%; font-size:12px; }
+body .details-modal__actions { flex-wrap:wrap; gap:10px; }
+body .details-modal__actions>:is(a,button) { min-height:44px; }
+body .event-timing { padding:16px; background:var(--surface-raised); border-color:var(--border); }
+.event-participation { display:flex; flex-wrap:wrap; justify-content:space-between; gap:8px; margin:18px 0; color:var(--muted); font-size:12px; }
+.event-participation .is-participating { color:var(--muted-strong); }
+.event-participation .is-participating::before { content:""; display:inline-block; width:6px; height:6px; margin:0 7px 1px 0; border-radius:50%; background:var(--rehearsal); }
+.event-detail-tabs { display:flex; gap:4px; padding:4px; margin:18px 0 20px; border:1px solid var(--border); border-radius:12px; background:var(--surface-raised); }
+.event-detail-tabs button { flex:1; min-width:0; min-height:40px; padding:8px 6px; border:0; border-radius:8px; color:var(--muted-strong); background:transparent; font:inherit; font-size:12px; cursor:pointer; }
+.event-detail-tabs button[aria-selected="true"] { color:var(--accent-text); background:var(--accent); }
+.event-detail-people { display:grid; gap:0; list-style:none; margin:0; padding:0; }
+.event-detail-people li { display:flex; align-items:center; gap:12px; padding:12px 0; border-bottom:1px solid var(--border); }
+.event-detail-people li>span { display:grid; place-items:center; flex:none; width:36px; height:36px; border-radius:50%; color:var(--muted-strong); background:var(--surface-raised); font-size:12px; }
+.event-detail-people strong { min-width:0; overflow-wrap:anywhere; font-size:14px; font-weight:500; }
+.event-detail-empty { margin:20px 0; color:var(--muted); font-size:14px; }
+body .details-modal__schedule { margin-top:0; padding-top:0; border:0; }
+body .details-modal__schedule-head { margin-bottom:14px; }
+body .details-modal__schedule-head>span { font-size:11px; font-weight:600; letter-spacing:.04em; }
+body .details-modal__schedule-head>strong { font-size:12px; }
+body .event-timeline { display:grid; gap:10px; }
+body .event-timeline__item { grid-template-columns:46px minmax(0,1fr); padding:14px 12px; border:1px solid var(--border); border-radius:12px; background:var(--surface); box-shadow:inset 2px 0 var(--rehearsal); }
+body .event-timeline__time { font-variant-numeric:tabular-nums; }
+body .event-timeline__time strong { font-size:12px; }
+body .event-timeline__time small { font-size:11px; }
+body .event-timeline__item.is-current { background:color-mix(in srgb,var(--rehearsal) 5%,var(--surface)); border-color:color-mix(in srgb,var(--rehearsal) 35%,var(--border)); }
+body .event-timeline__title>strong { font-size:14px; font-weight:550; }
+body .event-timeline__people>summary { min-height:36px; padding-block:8px; font-size:12px; cursor:pointer; }
+body .settings-admin-link { margin-top:12px; }
+body .settings-logout { margin-top:20px; background:transparent; border-color:var(--border); }
+
 @media(max-width:650px) {
   html[data-theme] { --schedule-time-width:50px; }
   body :is(.dashboard-v2:not(.dashboard-choose),.schedule-shell,.seminars-client,.student-slots,.settings-page) {
@@ -99,6 +153,8 @@ body .app-navigation.app-navigation a .app-navigation-label { display:none !impo
   body .schedule-shell .schedule-card__title h2 { font-size:15px; }
   body .schedule-shell .schedule-card__title-row { gap:8px; }
   body .schedule-card__time>:is(span,strong) { font-size:11px; }
+  body .details-modal__list>div { grid-template-columns:86px minmax(0,1fr); gap:12px; }
+  body .details-modal { padding-bottom:calc(24px + env(safe-area-inset-bottom)); box-shadow:none; }
 }
 @media(prefers-reduced-motion:reduce) {
   .ambient-silhouettes { transition:none; }

@@ -139,7 +139,7 @@ export default function DayTimeline({ events, date, week, currentMinute, notes, 
     {active.length > 0 && <ol ref={list} className={styles.rows}>
       {rows.map((row, index) => {
         if (row.kind === "gap") return <li data-timeline-focus={row.key === focusKey ? "" : undefined} className={`${styles.gap}${row.end - row.start < 30 ? ` ${styles.shortGap}` : ""}`} key={row.key}>
-          <span className={styles.gapTime}>{clock(row.start)}–{clock(row.end)}</span>
+          <span className={styles.gapTime} aria-label={`${clock(row.start)} — ${clock(row.end)}`}><time>{clock(row.start)}</time><time>{clock(row.end)}</time></span>
           <span className={styles.gapContent}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 8h13v7a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5V8ZM17 9h2a3 3 0 0 1 0 6h-2M3 23h16M7 2v2m4-2v2m4-2v2"/></svg><span>Свободно <strong>{formatDuration(row.end - row.start)}</strong></span></span>
           {currentMinute >= row.start && currentMinute < row.end && nowLabel}
         </li>;
