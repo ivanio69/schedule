@@ -160,3 +160,12 @@
 }
 @media(max-width:350px) { .showGrid { grid-template-columns:minmax(0,1fr); } .coverEditor { grid-template-columns:minmax(0,1fr); } .coverEditorPreview { width:120px; justify-self:center; } }
 @media(prefers-reduced-motion:reduce) { .page *,.entry,.entry *,.posterImage { transition:none!important; animation:none!important; } .entry:hover,.entryIcon { transform:none; } }
+
+/* The archive is a secondary destination, not a promotional banner. */
+.dashboardEntry { margin-top:10px; }
+.entry { min-height:52px; padding:13px 16px; gap:12px; border:1px solid var(--border); border-radius:14px; background:var(--surface); box-shadow:none; }
+.entry:hover { border-color:var(--border-strong); background:var(--surface-hover); box-shadow:none; transform:none; }
+.entryIcon { width:22px; height:22px; border:0; border-radius:0; background:transparent; color:var(--muted-strong); transform:none; }
+.entryIcon svg { width:22px; height:22px; }
+.entryCopy strong { font-size:14px; font-weight:550; letter-spacing:-.015em; }
+.entryChevron { width:18px; height:18px; margin-left:auto; flex:none; color:var(--muted); }

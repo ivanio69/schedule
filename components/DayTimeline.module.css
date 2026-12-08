@@ -82,3 +82,23 @@
   .beforeNow,.afterNow { padding-left:48px; }
 }
 @media(prefers-reduced-motion:reduce) { .card,.progress>span { transition:none; } }
+
+/* V6: both times share one compact rail instead of competing with the title. */
+.row,.gap { grid-template-columns:46px minmax(0,1fr); column-gap:18px; }
+.rows::before { left:54px; }
+.time { display:flex; flex-direction:column; gap:4px; padding-top:17px; font-size:12px; line-height:1.35; white-space:nowrap; }
+.time time:last-child { color:var(--muted); font-weight:450; }
+.time::after { left:50px; top:21px; }
+.card { padding:16px; border-color:var(--border); background:var(--surface); }
+.current { padding-top:20px; background:var(--surface); border-color:var(--border); }
+.current .title { font-size:18px; }
+.beforeNow,.afterNow { padding-left:50px; }
+.progressBlock { margin-top:16px; }
+@media(max-width:650px) {
+  .row,.gap { grid-template-columns:36px minmax(0,1fr); column-gap:16px; }
+  .rows::before { left:43px; }
+  .time { font-size:11px; }
+  .time::after { left:39px; }
+  .card { padding:14px; }
+  .beforeNow,.afterNow { padding-left:39px; }
+}
