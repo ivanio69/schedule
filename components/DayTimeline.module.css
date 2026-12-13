@@ -98,6 +98,9 @@
 .exception .title { text-decoration:line-through; text-decoration-color:var(--danger); }
 .duration { color:var(--muted); font-size:11px; white-space:nowrap; }
 .dayOverview { margin-bottom:20px; }
+@media(min-width:1024px) {
+  .timeline { margin-top:18px; opacity:1; -webkit-mask-image:none; mask-image:none; }
+}
 @media(max-width:650px) {
   .row,.gap { grid-template-columns:36px minmax(0,1fr); column-gap:16px; }
   .rows::before { left:43px; }

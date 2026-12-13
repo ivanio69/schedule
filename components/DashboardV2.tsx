@@ -602,6 +602,7 @@ export default function DashboardV2() {
           }
         }
       `}</style>
+      <div className="dashboard-workspace">
       <div className="dashboard-sticky-region">
       <header data-dashboard-header className="dashboard-v2-head">
         <div>
@@ -619,6 +620,7 @@ export default function DashboardV2() {
           {person.name.trim().split(/\s+/).slice(0, 2).map(part => part[0]).join("")}
         </Link>
       </header>
+      <div className="dashboard-day">
       <BirthdayGreeting person={person} now={now}/>
       <DashboardAnnouncements personId={person.id} />
       <PersonalEventInvitations items={personalInvitations} onResponded={id => {setPersonalInvitations(items=>items.filter(item=>item.id!==id)); void refreshPersonalEvents();}}/>
@@ -640,7 +642,10 @@ export default function DashboardV2() {
           if (item) setDetails({type:"rehearsal",item});
         }
       }}/>
-      <TasksBlock key={person.id} revealReady={tasksRevealReady} date={todayKey}/>
+      </div>
+      <div className="dashboard-task-panel">
+        <TasksBlock key={person.id} revealReady={tasksRevealReady} date={todayKey}/>
+      </div>
       </div>
       <section className="dashboard-seminars">
         <div className="dashboard-section-head">
@@ -674,9 +679,12 @@ export default function DashboardV2() {
           </div>
         )}
       </section>
-      <DashboardParodyButton/>
-      <DashboardAssessmentsButton/>
-      <DashboardArchiveButton/>
+      <div className="dashboard-shortcuts">
+        <DashboardParodyButton/>
+        <DashboardAssessmentsButton/>
+        <DashboardArchiveButton/>
+      </div>
+      </div>
     </main>
   );
 }

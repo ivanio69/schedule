@@ -57,11 +57,13 @@ export default function DayTimeline({ events, date, week, currentMinute, notes, 
     const section = timeline.current;
     const header = document.querySelector<HTMLElement>("[data-dashboard-header]");
     if (!section || !header) return;
+    const wideLayout = window.matchMedia("(min-width: 1024px)");
     let frame = 0;
     let previousEdge = -1;
     let previousOpacity = -1;
     const measure = () => {
       frame = 0;
+      if (wideLayout.matches) return;
       const rect = section.getBoundingClientRect();
       const headerBottom = header.getBoundingClientRect().bottom;
       const edge = Math.round(Math.max(0, Math.min(rect.height + 112, headerBottom + 52 - rect.top)));
@@ -79,7 +81,7 @@ export default function DayTimeline({ events, date, week, currentMinute, notes, 
         section.style.setProperty("--timeline-exit-opacity", `${roundedOpacity}`);
       }
     };
-    const schedule = () => { if (!frame) frame = requestAnimationFrame(measure); };
+    const schedule = () => { if (!wideLayout.matches && !frame) frame = requestAnimationFrame(measure); };
     const observer = new ResizeObserver(schedule);
     observer.observe(header);
     observer.observe(section);
@@ -114,8 +116,11 @@ export default function DayTimeline({ events, date, week, currentMinute, notes, 
         // Only once per opening: clock ticks and data refreshes must not pull
         // someone away from the history they are reading.
         positionedDate.current = positionKey;
-        // Keep the focused card below the extended fade (52px) plus a 16px gap.
-        window.scrollTo({top:Math.max(0, window.scrollY + target.getBoundingClientRect().top - headerHeight - headerTop - 68),behavior:"instant"});
+        // The narrow layout also reserves room for the sticky header's fade.
+        const topInset = window.matchMedia("(min-width: 1024px)").matches
+          ? 24
+          : headerHeight + headerTop + 68;
+        window.scrollTo({top:Math.max(0, window.scrollY + target.getBoundingClientRect().top - topInset),behavior:"instant"});
       });
     });
     return () => cancelAnimationFrame(frame);

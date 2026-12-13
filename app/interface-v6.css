@@ -146,6 +146,37 @@ body .dashboard-seminar-card { padding:18px; border-radius:16px; box-shadow:none
 body .dashboard-seminar-card strong { font-weight:600; line-height:1.45; }
 body .dashboard-empty { padding:20px; border:1px dashed var(--border); border-radius:16px; background:transparent; color:var(--muted); line-height:1.6; }
 
+@media (min-width:1024px) {
+  body .dashboard-v2:not(.dashboard-choose) { width:min(1200px,calc(100% - 64px)); padding-bottom:40px; }
+  .dashboard-workspace {
+    display:grid;
+    grid-template-columns:minmax(0, 1fr) minmax(290px, .56fr);
+    grid-template-areas:"header header" "day tasks" "day seminars" "day shortcuts";
+    grid-template-rows:auto auto auto 1fr;
+    gap:22px clamp(24px, 3vw, 42px);
+    align-items:start;
+  }
+  body .dashboard-workspace .dashboard-sticky-region { display:contents; }
+  body .dashboard-workspace .dashboard-v2-head { grid-area:header; position:static; margin-bottom:0; }
+  .dashboard-workspace .dashboard-v2-head::before { display:none; }
+  .dashboard-day { grid-area:day; min-width:0; }
+  .dashboard-task-panel { grid-area:tasks; min-width:0; }
+  .dashboard-workspace .dashboard-seminars { grid-area:seminars; min-width:0; margin:0; }
+  .dashboard-workspace .dashboard-seminar-grid { grid-template-columns:minmax(0,1fr); }
+  .dashboard-workspace .dashboard-section-head { flex-wrap:wrap; gap:4px 12px; }
+  .dashboard-shortcuts { grid-area:shortcuts; min-width:0; }
+  .dashboard-shortcuts > :first-child { margin-top:0; }
+}
+@media (min-width:1440px) and (min-height:440px) {
+  body .app-navigation.navigation-labelled.navigation-icons-only {
+    inset:50% auto auto 24px;
+    grid-template-columns:minmax(0,1fr);
+    width:64px !important;
+    transform:translateY(-50%) translateX(-8px);
+  }
+  body .app-navigation.navigation-labelled.navigation-icons-only.is-visible { transform:translateY(-50%); }
+}
+
 /* Event details share one quiet hierarchy in both dialog implementations. */
 body .details-modal { background:var(--surface); border-color:var(--border); box-shadow:0 24px 80px #00000038; }
 body .details-modal--rehearsal { --modal-color:var(--rehearsal); background:var(--surface); border-color:var(--border); }

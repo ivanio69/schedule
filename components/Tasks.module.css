@@ -138,6 +138,9 @@
 
 /* V6: retain the existing dialog motion and focus handling, refine its surfaces. */
 .block { margin-block:26px; }
+@media(min-width:1024px) {
+  :global(.dashboard-task-panel) .block { margin:0; }
+}
 .heading h2 { font-size:20px; font-weight:600; }
 .heading h2 span { padding:2px 7px; border-radius:8px; color:var(--muted-strong); background:var(--surface-raised); font-size:11px; }
 .list li { padding-block:13px; }
