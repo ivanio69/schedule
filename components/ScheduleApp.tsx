@@ -19,6 +19,7 @@ import { ScheduleCard } from "@/components/ScheduleCard";
 import { IndividualLessonCard, type ScheduleIndividualLesson } from "@/components/IndividualLessonCard";
 import type { Person } from "@/lib/people";
 const EventDetailsContent = dynamic(() => import("@/components/EventDetailsContent"));
+const ScheduleWeekOverview = dynamic(() => import("@/components/ScheduleWeekOverview"));
 import LoadingState from "@/components/LoadingState";
 import { buildConflictMap, type ConflictRecord, type ConflictInterval } from "@/lib/conflicts";
 import type { RehearsalDraft } from "@/lib/rehearsal-drafts";
@@ -114,6 +115,7 @@ export default function ScheduleApp() {
   const [creatorId, setCreatorId] = useState("");
   const [view, setView] = useState<View>("schedule");
   const [eventFilter, setEventFilter] = useState<typeof EVENT_FILTERS[number][0]>("all");
+  const [agendaView, setAgendaView] = useState<"day" | "week">("day");
   const [preferences, setPreferences] = useState<Preferences>({});
   const [chinaMode, setChinaMode] = useState(false);
   const [day, setDay] = useState(0);
@@ -502,6 +504,10 @@ export default function ScheduleApp() {
 
   const visibleEntries = eventFilter === "all" ? entries : entries.filter(entry => entry.type === eventFilter);
   const showBookedSlots = eventFilter === "all" || eventFilter === "individual";
+  const openAgendaDay = (index: number) => {
+    setDay(index);
+    setAgendaView("day");
+  };
   const emptyAgenda = (
     <div className="empty-state">
       <h2>{eventFilter === "all" ? "Свободный день" : "Нет событий этого типа"}</h2>
@@ -539,7 +545,7 @@ export default function ScheduleApp() {
         {view === "schedule" && <p className="week-caption">{weekDate.formatRange(new Date(getDateForSelection(schedule, week, 0) + "T12:00:00"), new Date(getDateForSelection(schedule, week, 6) + "T12:00:00"))}</p>}
       </div>
       {view === "schedule" && personalEditor !== "new" && !rehearsalOpen && (
-        <button type="button" className="add-rehearsal-button schedule-add" aria-label="Добавить событие" aria-expanded={addMenuOpen} aria-haspopup="dialog" onClick={() => setAddMenuOpen(value => !value)}>
+        <button type="button" className="add-rehearsal-button schedule-add" aria-label="Добавить событие" aria-expanded={addMenuOpen} aria-haspopup="dialog" onClick={() => { setAgendaView("day"); setAddMenuOpen(value => !value); }}>
           <span aria-hidden="true">+</span> Добавить
         </button>
       )}
@@ -549,23 +555,32 @@ export default function ScheduleApp() {
       <nav className="day-tabs" aria-label="Дни недели">
         {DAY_NAMES.map((name, index) => {
           const date = getDateForSelection(schedule, week, index);
-          return <button type="button" key={name} className={day === index ? "is-active" : ""} aria-label={agendaDate.format(new Date(date + "T12:00:00"))} aria-current={date === today ? "date" : undefined} aria-pressed={day === index} onClick={() => setDay(index)}>
+          const selected = agendaView === "day" && day === index;
+          return <button type="button" key={name} className={selected ? "is-active" : ""} aria-label={agendaDate.format(new Date(date + "T12:00:00"))} aria-current={date === today ? "date" : undefined} aria-pressed={selected} onClick={() => openAgendaDay(index)}>
             <span>{name}</span><small>{Number(date.slice(-2))}</small>
           </button>;
         })}
       </nav>
       <div className="schedule-agenda-heading">
-        <h2>{agendaDate.format(new Date(selectedDate + "T12:00:00"))}</h2>
+        <div className="schedule-agenda-view" role="group" aria-label="Вид расписания">
+          <button type="button" aria-pressed={agendaView === "day"} onClick={() => setAgendaView("day")}>День</button>
+          <button type="button" aria-pressed={agendaView === "week"} onClick={() => setAgendaView("week")} disabled={rehearsalOpen || personalEditor === "new"}>Неделя</button>
+        </div>
+        <h2>{agendaView === "day" ? agendaDate.format(new Date(selectedDate + "T12:00:00")) : "Обзор недели"}</h2>
         <div className="schedule-filters" role="group" aria-label="Тип событий">
           {EVENT_FILTERS.map(([value, label]) => <button type="button" key={value} aria-pressed={eventFilter === value} onClick={() => setEventFilter(value)}>{label}</button>)}
         </div>
       </div>
       {personalError&&<p className="admin-error" role="alert">{personalError}<button type="button" className="admin-secondary" onClick={()=>setPersonalRevision(value=>value+1)}>Повторить</button></p>}
+      {agendaView === "week" ? (
+        <ScheduleWeekOverview key={`${week}:${creatorId}`} schedule={schedule} week={week} preferences={preferences} chinaMode={chinaMode} personId={creatorId} assessments={assessments} personalEvents={personalEvents} filter={eventFilter} today={today} onOpenDay={openAgendaDay}/>
+      ) : <>
       <section className={`schedule-panel${selectedDate < today ? " is-past-day" : ""}`} {...handlers} aria-live="polite">
         {personalEditor==="new" ? <PersonalEventEditor personId={creatorId} date={selectedDate} onClose={()=>setPersonalEditor(null)} onSaved={()=>setPersonalRevision(value=>value+1)}/> : rehearsalOpen ? <section className="rehearsal-form"><div className="rehearsal-form__head"><div><p className="rehearsal-label">Новая репетиция</p><h2>{selectedDate}</h2></div><a className="rehearsal-schedule-link" href={`/schedule/rehearsals/new?date=${encodeURIComponent(selectedDate)}`}>Создать с графиком →</a></div>{rehearsalDrafts.length>0&&<div className="rehearsal-drafts-strip"><span>Черновики</span>{rehearsalDrafts.map(draft=><button type="button" key={draft.id} className={activeDraftId===draft.id?"is-active":""} onClick={()=>loadSimpleDraft(draft)}>{draft.subject||"Без названия"} · {new Intl.DateTimeFormat("ru-RU",{hour:"2-digit",minute:"2-digit"}).format(new Date(draft.updatedAt))}</button>)}</div>}<div className="rehearsal-grid"><label>Предмет<input className="admin-input" value={rehearsalSubject} onChange={e=>setRehearsalSubject(e.target.value)} placeholder="Например, сценическое движение" autoFocus /></label><label>Ответственный<input className="admin-input" value={rehearsalResponsible} onChange={e=>setRehearsalResponsible(e.target.value)} placeholder="ФИО" /></label><label>Начало<input className="admin-input" type="time" value={rehearsalStart} onChange={e=>setRehearsalStart(e.target.value)} /></label><label>Конец<input className="admin-input" type="time" value={rehearsalEnd} onChange={e=>setRehearsalEnd(e.target.value)} /></label><div className="rehearsal-participants"><span>Участники</span><div className="rehearsal-people-picker" role="group" aria-label="Участники репетиции">{people.map(person=><button type="button" key={person.id} className={`${rehearsalParticipants.includes(person.name)?"is-active":""}${person.name===creatorName?" is-locked":""}`} aria-pressed={rehearsalParticipants.includes(person.name)} disabled={person.name===creatorName} title={person.name===creatorName?"Автор участвует автоматически":undefined} onClick={()=>toggleRehearsalParticipant(person.name)}>{person.name}{person.name===creatorName?" · автор":""}</button>)}</div><small>{rehearsalParticipants.length?`Выбрано: ${rehearsalParticipants.length}`:"Выберите приглашённых"}</small></div><label className="rehearsal-notes-field">Заметки<textarea className="admin-input" value={rehearsalNotes} onChange={e=>setRehearsalNotes(e.target.value)} placeholder="Что взять, подготовить или не забыть…" /></label></div>{rehearsalConflictsLoading&&<p className="rehearsal-conflict-status">Проверяем пересечения…</p>}{visibleRehearsalConflicts.length>0&&<div className="rehearsal-conflict-notice"><div className="rehearsal-conflict-notice-head"><strong>Есть конфликты · {visibleRehearsalConflicts.length}</strong><button type="button" onClick={()=>setRehearsalIgnoredConflictKeys(current=>[...new Set([...current,...visibleRehearsalConflicts.map(conflict=>conflict.key)])])}>Игнорировать все</button></div>{visibleRehearsalConflicts.slice(0,6).map(conflict=><span className="rehearsal-conflict-row" key={conflict.key}><span><b>{conflict.personName}</b> · {conflict.existing.timeStart}–{conflict.existing.timeEnd} · {conflict.existing.title}</span><button type="button" onClick={()=>ignoreRehearsalConflict(conflict.key)}>Игнорировать</button></span>)}{visibleRehearsalConflicts.length>6&&<small>И ещё {visibleRehearsalConflicts.length-6}</small>}</div>}{ignoredRehearsalConflicts.length>0&&<div className="rehearsal-conflict-ignored"><div><strong>Игнорируется · {ignoredRehearsalConflicts.length}</strong><button type="button" onClick={()=>setRehearsalIgnoredConflictKeys(current=>current.filter(key=>!ignoredRehearsalConflicts.some(conflict=>conflict.key===key)))}>Вернуть все</button></div>{ignoredRehearsalConflicts.slice(0,6).map(conflict=><span key={conflict.key}><span><b>{conflict.personName}</b> · {conflict.existing.title}</span><button type="button" onClick={()=>restoreRehearsalConflict(conflict.key)}>Вернуть</button></span>)}</div>}{rehearsalError&&<p className="admin-error">{rehearsalError}</p>}{draftNotice&&<p className="rehearsal-draft-notice" role="status">{draftNotice}</p>}<div className="rehearsal-form__actions"><button type="button" className="admin-secondary" disabled={draftSaving} onClick={()=>void saveSimpleDraft()}>{draftSaving?"Сохраняю…":activeDraftId?"Обновить черновик":"Сохранить черновик"}</button><button type="button" className="admin-secondary" onClick={()=>setRehearsalOpen(false)}>Отмена</button><button type="button" className="admin-primary" disabled={rehearsalSaving} onClick={()=>void createRehearsal()}>{rehearsalSaving?"Создаю…":"Создать репетицию"}</button></div></section> : <><div className="schedule-scholarship-slot"><ScheduleScholarshipBadge date={selectedDate}/></div></>}
         <AnimatePresence mode="wait" initial={false}><motion.div key={`${week}-${day}-${chinaMode}-${JSON.stringify(preferences)}`} className="lesson-list" initial={{opacity:0,y:8}} animate={{opacity:1,y:0}} exit={{opacity:0,y:-8}} transition={{duration:.18}}>{visibleEntries.map(entry=>entry.type==="assessment"?<AssessmentCard assessment={entry.item} past={selectedDate < today || (selectedDate === today && entry.item.timeEnd <= currentTime)} key={entry.key} onClick={()=>setAssessment(entry.item)}/>:entry.type==="personal"?<PersonalEventCard past={selectedDate < today || (selectedDate === today && entry.item.timeEnd <= currentTime)} key={entry.key} event={entry.item} onClick={()=>setPersonalEditor(entry.item)}/>:entry.type==="lesson"?<ScheduleCard past={selectedDate < today || (selectedDate === today && entry.item.timeEnd <= currentTime)} key={entry.key} lesson={entry.item} conflictWith={conflictMap.get(entry.key)} onClick={()=>setDetails({type:"lesson",item:entry.item})}/>:entry.type==="individual"?<IndividualLessonCard past={selectedDate < today || (selectedDate === today && entry.item.timeEnd <= currentTime)} key={entry.key} lesson={entry.item} conflictWith={conflictMap.get(entry.key)} onClick={()=>setDetails({type:"individual",item:entry.item})}/>:<RehearsalCard past={selectedDate < today || (selectedDate === today && entry.item.timeEnd <= currentTime)} key={entry.key} rehearsal={entry.item} personId={creatorId} personName={creatorName} conflictWith={conflictMap.get(entry.key)} own={entry.item.creatorId===creatorId} onDelete={entry.item.creatorId===creatorId?()=>void removeRehearsal(entry.item.id):undefined} onClick={()=>setDetails({type:"rehearsal",item:entry.item})}/>) }{showBookedSlots ? <BookedIndividualSlotsInSchedule key={selectedDate} date={selectedDate} personId={creatorId} emptyState={visibleEntries.length === 0 ? emptyAgenda : undefined}/> : visibleEntries.length === 0 ? emptyAgenda : null}</motion.div></AnimatePresence>
       </section>
       <TasksBlock key={creatorId} revealReady={tasksRevealReady} date={selectedDate} newTaskOpen={taskEditorOpen} onNewTaskClose={()=>setTaskEditorOpen(false)}/>
+      </>}
     </> : <section className="settings-panel" aria-label="Настройки расписания"><div className="settings-section"><div><p className="settings-section__eyebrow">Подгруппы</p><h2>Настройки предметов</h2><p>Для каждого предмета с подгруппами выберите, какую группу показывать.</p></div><div className="settings-list">{subgroupSubjects.map(({name,groups})=>{const value=preferences[name]??"both";return <div className="setting-row setting-row--subject" key={name}><span><strong>{name}</strong><small>Подгруппы: {groups.join(" и ")}</small></span><div className="preference-switch" role="group" aria-label={`Подгруппа для предмета ${name}`}>{(["1","2","both"] as GroupPreference[]).map(option=><button type="button" key={option} className={value===option?"is-active":""} aria-pressed={value===option} onClick={()=>setPreference(name,option)}>{option==="both"?"Обе":option}</button>)}</div></div>})}</div></div></section>}
     <nav className="bottom-nav" aria-label="Разделы"><button type="button" className={view==="schedule"?"is-active":""} onClick={()=>setView("schedule")}>Расписание</button><button type="button" className={view==="settings"?"is-active":""} onClick={()=>setView("settings")}>Настройки</button></nav>
     {addMenuOpen&&<AddEventDialog onTask={()=>{setAddMenuOpen(false);setTaskEditorOpen(true)}} onClose={()=>setAddMenuOpen(false)} onRehearsal={()=>{setAddMenuOpen(false);openCreateRehearsal()}} onPersonal={()=>{setAddMenuOpen(false);setRehearsalOpen(false);setPersonalEditor("new")}}/>}
