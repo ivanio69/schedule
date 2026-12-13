@@ -1,9 +1,12 @@
 "use client";
 
-import { useId, useState, type KeyboardEvent } from "react";
+import { useEffect, useId, useState, type KeyboardEvent } from "react";
 import { lessonKey, type Lesson, type Rehearsal } from "@/lib/schedule";
 import type { TaskEvent } from "@/lib/tasks";
 import AddLinkedTask from "./AddLinkedTask";
+import PersonAvatar from "./PersonAvatar";
+import { fetchSharedRead } from "@/lib/shared-read";
+import type { DirectoryPerson } from "@/lib/profile-identity";
 import type { ScheduleIndividualLesson } from "@/components/IndividualLessonCard";
 import EventTiming from "@/components/EventTiming";
 import LessonAttendanceQuickActions from "@/components/LessonAttendanceQuickActions";
@@ -60,6 +63,20 @@ export default function EventDetailsContent({ details, lessonDate, creatorId, pe
   type RehearsalTab = "blocks" | "people" | "description";
   const [selectedTab, setSelectedTab] = useState<{ id: string; tab: RehearsalTab } | null>(null);
   const rehearsal = details.type === "rehearsal" ? details.item : null;
+  const [directory, setDirectory] = useState<DirectoryPerson[]>([]);
+  useEffect(() => {
+    if (!rehearsal) return;
+    let active = true;
+    void fetchSharedRead("/api/people")
+      .then(async response => response.ok ? (await response.json()).people ?? [] : [])
+      .then(people => { if (active) setDirectory(people); })
+      .catch(() => {});
+    return () => { active = false; };
+  }, [rehearsal]);
+  const audience = rehearsal ? getRehearsalAudienceNames(rehearsal) : [];
+  const participants = audience.map(name => ({
+    name, profile: directory.find(person => person.name === name),
+  }));
   const tab = rehearsal && selectedTab?.id === rehearsal.id ? selectedTab.tab : rehearsal?.blocks?.length ? "blocks" : "description";
   const selectTab = (next: RehearsalTab) => { if (rehearsal) setSelectedTab({ id: rehearsal.id, tab: next }); };
   const navigateTabs = (event: KeyboardEvent<HTMLDivElement>) => {
@@ -125,6 +142,13 @@ export default function EventDetailsContent({ details, lessonDate, creatorId, pe
     window.setTimeout(() => setNotice(""), 1800);
   };
 
+  const canEdit = rehearsal?.creatorId === creatorId && Boolean(creatorId);
+  const editAction = rehearsal && canEdit && (rehearsal.blocks?.length
+    ? <a className="details-modal__edit-button" aria-label="Редактировать репетицию" href={"/schedule/rehearsals/new?edit=" + encodeURIComponent(rehearsal.id)}>Редактировать</a>
+    : onEditRehearsal
+      ? <button type="button" className="details-modal__edit-button" aria-label="Редактировать репетицию" onClick={() => onEditRehearsal(rehearsal)}>Редактировать</button>
+      : <a className="details-modal__edit-button" aria-label="Редактировать репетицию в расписании" href={"/schedule?date=" + encodeURIComponent(rehearsal.date) + "&rehearsal=" + encodeURIComponent(rehearsal.id) + "&edit=1"}>Редактировать</a>);
+
   return <>
     {details.type === "rehearsal" && !showRehearsalTimer ? <p className="event-timing__static-time" aria-label="Время репетиции">{details.item.timeStart}–{details.item.timeEnd}</p> : spectator ? <p className="event-timing__static-time" aria-label="Время репетиции">{details.item.timeStart}–{details.item.timeEnd}</p> : <EventTiming
       lesson={details.type === "lesson"}
@@ -135,7 +159,16 @@ export default function EventDetailsContent({ details, lessonDate, creatorId, pe
       cancelled={details.type === "lesson" && details.item.occurrence?.status === "cancelled"}
     />}
     {rehearsal && <>
-      <div className="event-participation"><span className={spectator ? "" : "is-participating"}>{spectator ? "Вы не участвуете" : "Вы участвуете"}</span><span>{getRehearsalAudienceNames(rehearsal).length} участн.</span></div>
+      <div className="event-participation">
+        {participants.length > 0 && <button type="button" className="event-people-preview" aria-label={`Показать участников: ${participants.length}`} onClick={() => {
+          selectTab("people");
+          document.getElementById(`${tabsId}-people-tab`)?.focus();
+        }}>
+          {participants.slice(0, 4).map(({ name, profile }) => <PersonAvatar key={name} id={profile?.id} name={name} version={profile?.avatarVersion}/>)}
+          {participants.length > 4 && <span className="person-avatar" aria-hidden="true">+{participants.length - 4}</span>}
+        </button>}
+        <span className={spectator ? "" : "is-participating"}>{spectator ? "Вы не участвуете" : "Вы участвуете"}</span>
+      </div>
       <div className="event-detail-tabs" role="tablist" aria-label="Разделы репетиции" onKeyDown={navigateTabs}>
         {([["blocks", "Блоки"], ["people", "Участники"], ["description", "Описание"]] as const).map(([value, label]) => <button key={value} type="button" role="tab" id={`${tabsId}-${value}-tab`} aria-controls={`${tabsId}-${value}`} aria-selected={tab === value} tabIndex={tab === value ? 0 : -1} onClick={() => selectTab(value)}>{label}</button>)}
       </div>
@@ -143,8 +176,11 @@ export default function EventDetailsContent({ details, lessonDate, creatorId, pe
         {rehearsal.blocks?.length ? <RehearsalTimeline rehearsal={rehearsal} personName={personName}/> : <p className="event-detail-empty">В этой репетиции пока нет отдельных блоков.</p>}
       </section>
       <section role="tabpanel" id={`${tabsId}-people`} aria-labelledby={`${tabsId}-people-tab`} tabIndex={0} hidden={tab !== "people"}>
-        <ul className="event-detail-people">{getRehearsalAudienceNames(rehearsal).map(name => <li key={name}><span aria-hidden="true">{name.trim().split(/\s+/).slice(0, 2).map(part => part[0]).join("")}</span><strong>{name}</strong></li>)}</ul>
-        {!getRehearsalAudienceNames(rehearsal).length && <p className="event-detail-empty">Участники не указаны.</p>}
+        {participants.length ? <ul className="event-detail-people">{participants.map(({ name, profile }) => <li key={name}>
+          <PersonAvatar id={profile?.id} name={name} version={profile?.avatarVersion}/>
+          <span className="person-caption"><strong>{name}</strong>{profile?.username && <small>@{profile.username}</small>}</span>
+          {name === rehearsal.creatorName && <small className="person-status">Автор</small>}
+        </li>)}</ul> : <p className="event-detail-empty">Участники не указаны.</p>}
       </section>
     </>}
     <div role={rehearsal ? "tabpanel" : undefined} id={rehearsal ? `${tabsId}-description` : undefined} aria-labelledby={rehearsal ? `${tabsId}-description-tab` : undefined} tabIndex={rehearsal ? 0 : undefined} hidden={!!rehearsal && tab !== "description"}>
@@ -179,20 +215,15 @@ export default function EventDetailsContent({ details, lessonDate, creatorId, pe
     />}
     <div className="details-modal__personal-note"><PersonalEventNote noteKey={noteKey(details)}/></div>
     <div className="details-modal__share">
-      {taskEvent && <AddLinkedTask key={`${taskEvent.kind}:${taskEvent.id}:${date}`} event={taskEvent} date={date}/>}
+      {taskEvent && !rehearsal && <AddLinkedTask key={`${taskEvent.kind}:${taskEvent.id}:${date}`} event={taskEvent} date={date}/>}
       <button type="button" onClick={() => void copyLink()}>↗ Скопировать ссылку</button>
       <button type="button" onClick={downloadCalendar}>＋ В календарь</button>
       {notice && <span role="status">{notice}</span>}
     </div>
-    {details.type === "rehearsal" && <>
-      {details.item.creatorId === creatorId && <div className="details-modal__actions">
-        {details.item.blocks?.length
-          ? <a className="details-modal__edit-button" href={"/schedule/rehearsals/new?edit=" + encodeURIComponent(details.item.id)}>Редактировать график</a>
-          : onEditRehearsal
-            ? <button type="button" className="details-modal__edit-button" onClick={() => onEditRehearsal(details.item)}>Редактировать</button>
-            : <a className="details-modal__edit-button" href={"/schedule?date=" + encodeURIComponent(details.item.date) + "&rehearsal=" + encodeURIComponent(details.item.id)}>Редактировать в расписании</a>}
-        {onDeleteRehearsal && <button type="button" className="details-modal__delete" onClick={() => onDeleteRehearsal(details.item)}>Удалить репетицию</button>}
-      </div>}
-    </>}
+    {rehearsal && (taskEvent || editAction) && <div className="rehearsal-detail-actions">
+      {taskEvent && <AddLinkedTask key={`${taskEvent.kind}:${taskEvent.id}:${date}`} event={taskEvent} date={date}/>}
+      {editAction}
+    </div>}
+    {rehearsal && canEdit && onDeleteRehearsal && <button type="button" className="details-modal__delete" onClick={() => onDeleteRehearsal(rehearsal)}>Удалить репетицию</button>}
   </>;
 }

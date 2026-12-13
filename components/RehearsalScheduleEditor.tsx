@@ -2,7 +2,8 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import LoadingState from "@/components/LoadingState";
-import type { Person } from "@/lib/people";
+import PeoplePicker from "./PeoplePicker";
+import type { DirectoryPerson } from "@/lib/profile-identity";
 import type { Rehearsal, RehearsalBlock, RehearsalParticipantMode } from "@/lib/schedule";
 import { getRehearsalBounds } from "@/lib/rehearsals";
 import type { ConflictRecord } from "@/lib/conflicts";
@@ -26,7 +27,7 @@ const blankBlock = (id = "block-1"): RehearsalBlock => ({
 const unique = (values: string[]) => [...new Set(values)];
 
 export default function RehearsalScheduleEditor({ admin = false, initialDate = "", editId = "" }: Props) {
-  const [people, setPeople] = useState<Person[]>([]);
+  const [people, setPeople] = useState<DirectoryPerson[]>([]);
   const [creatorId, setCreatorId] = useState("");
   const [subject, setSubject] = useState("");
   const [responsible, setResponsible] = useState("");
@@ -286,7 +287,7 @@ export default function RehearsalScheduleEditor({ admin = false, initialDate = "
         <button type="button" className={participantMode === "rehearsal" ? "is-active" : ""} onClick={() => changeMode("rehearsal")}>Общий список</button>
         <button type="button" className={participantMode === "blocks" ? "is-active" : ""} onClick={() => changeMode("blocks")}>По блокам</button>
       </div>
-      {participantMode === "rehearsal" && <div className="rehearsal-editor-people">{people.map(person => <button type="button" key={person.id} className={`${participants.includes(person.name) ? "is-active" : ""}${!admin && person.name===creatorName ? " is-locked" : ""}`} disabled={!admin && person.name===creatorName} title={!admin && person.name===creatorName ? "Автор участвует автоматически" : undefined} onClick={() => toggleName(person.name)}>{person.name}{!admin && person.name===creatorName ? " · автор" : ""}</button>)}</div>}
+      {participantMode === "rehearsal" && <PeoplePicker people={people} selected={person => participants.includes(person.name)} locked={person => !admin && person.name === creatorName} onToggle={person => toggleName(person.name)} label="Участники репетиции"/>}
       <small>{participantMode === "rehearsal" ? "Этот список относится ко всей репетиции и ко всем её блокам." : "Участники выбираются отдельно внутри каждого блока."}</small>
     </section>
 
@@ -300,7 +301,7 @@ export default function RehearsalScheduleEditor({ admin = false, initialDate = "
           <label>Конец<input type="time" value={block.timeEnd} onChange={event => updateBlock(block.id, { timeEnd: event.target.value })} /></label>
         </div>
         <label className="rehearsal-block-notes">Заметка<textarea value={block.notes ?? ""} onChange={event => updateBlock(block.id, { notes: event.target.value })} placeholder="Что происходит в этом блоке…" /></label>
-        {participantMode === "blocks" && <div className="rehearsal-block-audience"><span>Участники блока</span><div className="rehearsal-editor-people">{people.map(person => <button type="button" key={person.id} className={`${block.participants.includes(person.name) ? "is-active" : ""}${!admin && person.name===creatorName ? " is-locked" : ""}`} disabled={!admin && person.name===creatorName} title={!admin && person.name===creatorName ? "Автор участвует автоматически" : undefined} onClick={() => toggleBlockName(block.id, person.name)}>{person.name}{!admin && person.name===creatorName ? " · автор" : ""}</button>)}</div><small>{block.participants.length ? `Выбрано: ${block.participants.length}` : "Никто не приглашён в этот блок"}</small></div>}
+        {participantMode === "blocks" && <div className="rehearsal-block-audience"><span>Участники блока</span><PeoplePicker people={people} selected={person => block.participants.includes(person.name)} locked={person => !admin && person.name === creatorName} onToggle={person => toggleBlockName(block.id, person.name)} label="Участники блока"/></div>}
       </article>)}
     </section>
 

@@ -55,7 +55,7 @@ function fixture() {
   const stableSession = load("app/api/auth/session/route.ts", dependencies, globals);
   const roleSession = load("lib/role-session.ts", dependencies, globals);
   const session = load("app/api/profile/birthday/route.ts", { ...dependencies, "@/lib/role-session": roleSession }, globals);
-  const publicPeople = load("app/api/people/route.ts", dependencies, globals);
+  const publicPeople = load("app/api/people/route.ts", { ...dependencies, "@/lib/profile-identity-database": { listProfileIdentities: async () => new Map() } }, globals);
   const loginPeople = load("app/api/auth/people/route.ts", dependencies, globals);
   const request = (method, body, cookie = "schedule_admin=" + auth.adminCookieToken()) => admin[method](new NextRequest("https://schedule.test/api/admin/people", { method, headers: { Cookie: cookie, "Content-Type": "application/json" }, ...(body ? { body: JSON.stringify(body) } : {}) }));
   const sessionRequest = (id, query = "") => session.GET(new NextRequest("https://schedule.test/api/profile/birthday" + query, { headers: { Cookie: id ? "schedule_auth=" + auth.createAuthSessionToken(id, "user") : "" } }));

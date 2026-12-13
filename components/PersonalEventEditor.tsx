@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import type { Person } from "@/lib/people";
+import type { DirectoryPerson } from "@/lib/profile-identity";
+import PeoplePicker from "./PeoplePicker";
 import EventDialog from "./EventDialog";
 import AddLinkedTask from "./AddLinkedTask";
 import styles from "./PersonalEvents.module.css";
@@ -11,10 +12,9 @@ export default function PersonalEventEditor({ date, event, personId = "", onClos
   date: string; event?: PersonalEvent; personId?: string; onClose: () => void; onSaved: () => void;
 }) {
   const readOnly = event?.canEdit === false;
-  const [people, setPeople] = useState<Person[]>([]);
+  const [people, setPeople] = useState<DirectoryPerson[]>([]);
   const [peopleError, setPeopleError] = useState("");
   const [inviteeIds, setInviteeIds] = useState<string[]>((event?.invitations ?? []).map(invite => invite.personId));
-  const [search, setSearch] = useState("");
   useEffect(() => {
     if (readOnly) return;
     const controller = new AbortController();
@@ -77,13 +77,15 @@ export default function PersonalEventEditor({ date, event, personId = "", onClos
     </div>
     <section className={styles.inviteeSection} aria-label="Приглашённые пользователи">
       <div className={styles.inviteeHeading}><div><h3>Кого пригласить</h3><p>Участники получат приглашение и смогут принять его или отказаться.</p></div><span>{inviteeIds.length}</span></div>
-      <label>Поиск пользователя<input type="search" value={search} onChange={e=>setSearch(e.target.value)} placeholder="Имя участника" /></label>
       {peopleError&&<p className={styles.error} role="status">{peopleError}</p>}
-      <div className={styles.peoplePicker} role="group" aria-label="Выбор приглашённых">{people.filter(person=>person.active!==false&&person.id!==(event?.creatorId??personId)&&person.name.toLocaleLowerCase("ru").includes(search.toLocaleLowerCase("ru"))).map(person=>{
-        const selected=inviteeIds.includes(person.id);
-        const status=event?.invitations?.find(invite=>invite.personId===person.id)?.status;
-        return <button type="button" key={person.id} aria-pressed={selected} disabled={saving} className={selected?styles.selectedPerson:undefined} onClick={()=>setInviteeIds(ids=>selected?ids.filter(id=>id!==person.id):[...ids,person.id])}><span>{person.name}</span>{selected&&<small>{status==="accepted"?"Принято":status==="declined"?"Отказ":status==="pending"?"Ждём ответа":"Пригласить"}</small>}</button>;
-      })}</div>
+      <PeoplePicker people={people.filter(person => person.active !== false && person.id !== (event?.creatorId ?? personId))}
+        selected={person => inviteeIds.includes(person.id)} disabled={saving} label="Выбор приглашённых"
+        onToggle={person => setInviteeIds(ids => ids.includes(person.id) ? ids.filter(id => id !== person.id) : [...ids, person.id])}
+        statusFor={person => {
+          if (!inviteeIds.includes(person.id)) return;
+          const status = event?.invitations?.find(invite => invite.personId === person.id)?.status;
+          return status === "accepted" ? "Принято" : status === "declined" ? "Отказ" : status === "pending" ? "Ждём ответа" : undefined;
+        }}/>
       {inviteeIds.filter(id=>!people.some(person=>person.id===id)).map(id=><button type="button" className={styles.secondary} key={id} onClick={()=>setInviteeIds(ids=>ids.filter(value=>value!==id))}>{event?.invitations?.find(invite=>invite.personId===id)?.name??"Приглашённый"} · Убрать</button>)}
     </section>
     {error&&<p className={styles.error} role="alert">{error}</p>}

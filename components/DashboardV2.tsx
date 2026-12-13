@@ -31,6 +31,8 @@ import type { PersonalEvent } from "@/lib/personal-events";
 import LoadingState from "@/components/LoadingState";
 import DashboardAnnouncements, { type AnnouncementSummary } from "@/components/DashboardAnnouncements";
 import DashboardUpdates from "./DashboardUpdates";
+import PersonAvatar from "./PersonAvatar";
+import { useProfileIdentity } from "@/lib/use-profile-identity";
 import BirthdayGreeting from "@/components/BirthdayGreeting";
 import { BirthdayPersonContext } from "@/components/BirthdayCelebration";
 import { isBirthdayToday } from "@/lib/birthdays";
@@ -95,6 +97,7 @@ export default function DashboardV2() {
     ),
     [notes, setNotes] = useState<Record<string, string>>({}),
     [chinaMode, setChinaMode] = useState(false);
+  const { identity } = useProfileIdentity(person?.id ?? "");
   const [attempt, setAttempt] = useState(0);
   const [dayLoad, setDayLoad] = useState<{ key: string; error: boolean } | null>(null);
   const clock = useVisibleClock();
@@ -628,7 +631,7 @@ export default function DashboardV2() {
         <div className="dashboard-header-actions">
           <DashboardUpdates invitations={personalInvitations.length} announcements={announcementSummary}/>
           <Link href="/settings" className="dashboard-profile-link" aria-label="Профиль и настройки" title={person.name}>
-            {person.name.trim().split(/\s+/).slice(0, 2).map(part => part[0]).join("")}
+            <PersonAvatar id={person.id} name={person.name} version={identity?.avatarVersion}/>
           </Link>
         </div>
       </header>
