@@ -139,6 +139,22 @@ body .dashboard-v2-head { align-items:center; }
   color:var(--accent); background:var(--accent-soft); text-decoration:none; font-size:14px; font-weight:600;
 }
 .dashboard-profile-link:hover { border-color:var(--accent); }
+.dashboard-header-actions { display:flex; align-items:center; gap:8px; flex:none; }
+body .dashboard-v2-head .dashboard-header-actions { align-self:center; }
+.dashboard-updates-trigger { position:relative; display:grid; place-items:center; flex:none; width:44px; height:44px; border:1px solid var(--border); border-radius:50%; color:var(--muted-strong); background:var(--surface); cursor:pointer; }
+.dashboard-updates-trigger:hover { border-color:var(--border-strong); color:var(--text); }
+.dashboard-updates-trigger svg { width:20px; height:20px; fill:none; stroke:currentColor; stroke-width:1.6; stroke-linecap:round; stroke-linejoin:round; }
+.dashboard-updates-trigger>span { position:absolute; inset:-4px -3px auto auto; min-width:19px; padding:2px 4px; border-radius:999px; background:var(--accent); color:var(--accent-text); text-align:center; font-size:10px; font-weight:650; line-height:1.3; }
+.dashboard-updates-list { display:grid; gap:10px; }
+.dashboard-updates-list button { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:3px 12px; align-items:center; min-height:60px; padding:12px 14px; border:1px solid var(--border); border-radius:12px; background:var(--surface-raised); color:var(--text); text-align:left; cursor:pointer; }
+.dashboard-updates-list button:hover { border-color:var(--border-strong); }
+.dashboard-updates-list button strong { font-size:14px; font-weight:600; }
+.dashboard-updates-list button small { grid-column:1; color:var(--muted); font-size:12px; }
+.dashboard-updates-list button span { grid-area:1 / 2 / span 2 / span 1; color:var(--muted); font-size:20px; }
+.dashboard-updates-list p { margin:0; color:var(--muted); font-size:14px; }
+.dashboard-updates-target { scroll-margin-block-start:calc(132px + env(safe-area-inset-top)); }
+body:has(.dev-environment-banner) .dashboard-updates-target { scroll-margin-block-start:calc(176px + env(safe-area-inset-top)); }
+.dashboard-updates-target:focus-visible { outline:2px solid var(--accent); outline-offset:3px; border-radius:12px; }
 body .dashboard-section-head { gap:16px; }
 body .dashboard-section-head h2 { font-size:20px; font-weight:600; }
 body .dashboard-section-head a { min-height:44px; display:inline-flex; align-items:center; font-size:12px; }
@@ -155,6 +171,7 @@ body .dashboard-empty { padding:20px; border:1px dashed var(--border); border-ra
 .dashboard-day .scholarship-badge span { color:var(--success); background:var(--surface-raised); animation:none; }
 
 @media (min-width:1024px) {
+  .dashboard-updates-target,body:has(.dev-environment-banner) .dashboard-updates-target { scroll-margin-block-start:24px; }
   body .dashboard-v2:not(.dashboard-choose) { width:min(1200px,calc(100% - 64px)); padding-bottom:40px; }
   .dashboard-workspace {
     display:grid;

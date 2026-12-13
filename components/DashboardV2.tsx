@@ -29,7 +29,8 @@ import type { EventDetails } from "@/components/EventDetailsContent";
 const EventDetailsContent = dynamic(() => import("@/components/EventDetailsContent"));
 import type { PersonalEvent } from "@/lib/personal-events";
 import LoadingState from "@/components/LoadingState";
-import DashboardAnnouncements from "@/components/DashboardAnnouncements";
+import DashboardAnnouncements, { type AnnouncementSummary } from "@/components/DashboardAnnouncements";
+import DashboardUpdates from "./DashboardUpdates";
 import BirthdayGreeting from "@/components/BirthdayGreeting";
 import { BirthdayPersonContext } from "@/components/BirthdayCelebration";
 import { isBirthdayToday } from "@/lib/birthdays";
@@ -80,6 +81,7 @@ type Event = {
   rehearsalId?: string;
 };
 export default function DashboardV2() {
+  const [announcementSummary, setAnnouncementSummary] = useState<AnnouncementSummary | null>(null);
   const [dailyQuote, setDailyQuote] = useState<DashboardDailyQuoteData | null>(null);
   const birthdayProfile = useContext(BirthdayPersonContext);
   const [assessments, setAssessments] = useState<Assessment[]>([]);
@@ -622,15 +624,22 @@ export default function DashboardV2() {
             }).format(now)}
           </p>
         </div>
-        <Link href="/settings" className="dashboard-profile-link" aria-label="Профиль и настройки" title={person.name}>
-          {person.name.trim().split(/\s+/).slice(0, 2).map(part => part[0]).join("")}
-        </Link>
+        <div className="dashboard-header-actions">
+          <DashboardUpdates invitations={personalInvitations.length} announcements={announcementSummary}/>
+          <Link href="/settings" className="dashboard-profile-link" aria-label="Профиль и настройки" title={person.name}>
+            {person.name.trim().split(/\s+/).slice(0, 2).map(part => part[0]).join("")}
+          </Link>
+        </div>
       </header>
       <div className="dashboard-day">
       <BirthdayGreeting person={person} now={now}/>
       <ScholarshipBadge date={todayKey}/>
-      <DashboardAnnouncements personId={person.id} />
-      <PersonalEventInvitations items={personalInvitations} onResponded={id => {setPersonalInvitations(items=>items.filter(item=>item.id!==id)); void refreshPersonalEvents();}}/>
+      <div id="dashboard-announcements" className="dashboard-updates-target" tabIndex={-1} aria-label="Объявления">
+        <DashboardAnnouncements personId={person.id} onSummary={setAnnouncementSummary}/>
+      </div>
+      {personalInvitations.length > 0 && <div id="dashboard-invitations" className="dashboard-updates-target" tabIndex={-1} aria-label="Приглашения на события">
+        <PersonalEventInvitations items={personalInvitations} onResponded={id => {setPersonalInvitations(items=>items.filter(item=>item.id!==id)); void refreshPersonalEvents();}}/>
+      </div>}
 
       <DayTimeline events={events} date={todayKey} week={week} currentMinute={currentMin} notes={notes} openingScroll={openingScroll} onOpen={event => {
         if (event.kind === "exam" || event.kind === "credit") setAssessment(assessments.find(item => `assessment-${item.id}` === event.key) ?? null);
