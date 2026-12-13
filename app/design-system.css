@@ -230,7 +230,7 @@ body .navigation-labelled a:focus-visible { outline:2px solid var(--accent); out
 @media(prefers-reduced-motion:reduce) {
   body .navigation-labelled a, body .navigation-labelled a svg { transition:none; transform:none; }
 }
-.dashboard-switcher, .quick-app-nav, .bottom-nav, .dashboard-header-actions { display:none !important; }
+.dashboard-switcher, .quick-app-nav, .bottom-nav { display:none !important; }
 
 
 /* Event identity is independent of the green application accent. */
