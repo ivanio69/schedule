@@ -81,6 +81,23 @@ body .group-badge { border:0; border-radius:6px; background:var(--surface-raised
 body .card-kind-badge { height:18px; font-weight:600; font-size:9px; letter-spacing:.03em; }
 body .add-rehearsal-button { border:1px solid var(--accent); background:var(--accent); color:var(--accent-text); border-radius:12px; font-weight:600; }
 
+body .schedule-shell .schedule-header { flex-direction:row; align-items:center; flex-wrap:wrap; gap:12px; margin-bottom:16px; }
+.schedule-header .schedule-add { display:inline-flex; align-items:center; gap:7px; width:auto; margin:0; padding:9px 13px; white-space:nowrap; }
+.schedule-add span { font-size:17px; line-height:1; }
+body .schedule-shell .week-toolbar { margin:0 0 8px; }
+body .schedule-shell .day-tabs { display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); gap:3px; margin:0; padding:4px; background:var(--surface); }
+body .schedule-shell .day-tabs button { display:flex; flex-direction:column; justify-content:center; gap:4px; min-height:52px; box-shadow:none; transform:none; }
+body .schedule-shell .day-tabs button small { display:block; font-size:13px; line-height:1; font-variant-numeric:tabular-nums; color:inherit; }
+.schedule-shell .day-tabs button[aria-current="date"]:not([aria-pressed="true"]) { color:var(--accent); }
+.schedule-agenda-heading { display:grid; gap:10px; margin-top:24px; }
+.schedule-agenda-heading h2 { margin:0; font-size:clamp(17px,4vw,21px); font-weight:650; line-height:1.35; }
+.schedule-agenda-heading h2::first-letter { text-transform:uppercase; }
+.schedule-filters { display:flex; flex-wrap:wrap; gap:6px; }
+.schedule-filters button { min-height:44px; padding:6px 11px; border:1px solid var(--border); border-radius:10px; color:var(--muted-strong); background:var(--surface); font-size:12px; cursor:pointer; }
+.schedule-filters button:hover { border-color:var(--border-strong); }
+.schedule-filters button[aria-pressed="true"] { border-color:var(--accent); color:var(--accent-text); background:var(--accent); }
+.schedule-shell .lesson-list .empty-state button { margin-top:12px; }
+
 /* Icon-only navigation remains mounted during page transitions. */
 body .app-navigation.app-navigation {
   background:var(--surface) !important; border:1px solid var(--border) !important;

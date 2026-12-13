@@ -1,11 +1,11 @@
 "use client";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, type ReactNode } from "react";
 import type { IndividualSlot } from "@/lib/individual-slots";
 import LoadingState from "@/components/LoadingState";
 import PersonalEventNote from "@/components/PersonalEventNote";
 
 type Slot = IndividualSlot & { studentNames?: string[] };
-export default function BookedIndividualSlotsInSchedule({ date, personId }: { date: string; personId: string }) {
+export default function BookedIndividualSlotsInSchedule({ date, personId, emptyState }: { date: string; personId: string; emptyState?: ReactNode }) {
   const requestKey = `${date}|${personId}`;
   const [result, setResult] = useState<{ key: string; slots: Slot[] } | null>(null);
   const loading = result?.key !== requestKey;
@@ -22,7 +22,7 @@ export default function BookedIndividualSlotsInSchedule({ date, personId }: { da
 
   const content = useMemo(() => result?.key === requestKey ? [...result.slots].sort((a, b) => a.timeStart.localeCompare(b.timeStart)) : [], [result, requestKey]);
   if (personId && loading) return <LoadingState compact label="Загружаем индивидуальные" detail="Проверяем записи на выбранную дату."/>;
-  if (!personId || !content.length) return null;
+  if (!personId || !content.length) return emptyState ?? null;
   return (
     <div className="booked-individuals-in-table" aria-label="Мои индивидуальные занятия">
       {content.map((slot) => <article key={slot.id} className="schedule-card booked-individual-slot-card">
