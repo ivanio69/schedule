@@ -1,6 +1,6 @@
 {
   "release": "6.0.0",
-  "dev": 7,
+  "dev": 8,
   "pr": 109,
   "majorBasePr": 109,
   "channel": "major"

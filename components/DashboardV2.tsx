@@ -1,5 +1,8 @@
 "use client";
 import { fetchSharedRead } from "@/lib/shared-read";
+import { loadDashboardDailyQuote, type DashboardDailyQuoteData } from "@/lib/dashboard-daily-quote";
+import DashboardDailyQuote from "./DashboardDailyQuote";
+import { ScholarshipBadge } from "./ScholarshipBadge";
 import dynamic from "next/dynamic";
 import { useVisibleClock } from "@/lib/visible-clock";
 import { useEntranceComplete } from "@/lib/use-entrance-complete";
@@ -77,6 +80,7 @@ type Event = {
   rehearsalId?: string;
 };
 export default function DashboardV2() {
+  const [dailyQuote, setDailyQuote] = useState<DashboardDailyQuoteData | null>(null);
   const birthdayProfile = useContext(BirthdayPersonContext);
   const [assessments, setAssessments] = useState<Assessment[]>([]);
   const [assessment, setAssessment] = useState<Assessment | null>(null);
@@ -156,15 +160,17 @@ export default function DashboardV2() {
         if(!current?.id){window.location.replace("/login");return;}
         localStorage.setItem(PERSON_KEY,current.id);
         const profileRequest = loadProfile(current.id).catch(() => undefined);
-        const [s,seminarData,personalData,slotData]=await Promise.all([
+        const [s,seminarData,personalData,slotData,quote]=await Promise.all([
           fetch(`/api/schedule?date=${today}&personId=${encodeURIComponent(current.id)}`,{cache:"no-store"}).then(r=>r.json()),
           seminarRequest,
           fetch("/api/personal-events", {cache:"no-store"}).then(async r=>{if(!r.ok)throw new Error();return r.json()}).catch(()=>({events:[],failed:true})),
           fetch(`/api/individual-slots?from=${today}&to=${today}`, {cache:"no-store"}).then(r=>r.ok?r.json():({slots:[]})).catch(()=>({slots:[]})),
+          loadDashboardDailyQuote(today),
           profileRequest,
         ]);
         if(cancelled)return;
         setPerson({id:current.id,name:current.name,active:true,role:current.role,createdAt:""});
+        setDailyQuote(quote);
         setSchedule(s.schedule??null);
         setAssessments(s.assessments??[]);
         setIndividuals((s.individualLessons ?? []).filter((lesson: IndividualLesson) => lesson.personId === current.id));
@@ -622,6 +628,7 @@ export default function DashboardV2() {
       </header>
       <div className="dashboard-day">
       <BirthdayGreeting person={person} now={now}/>
+      <ScholarshipBadge date={todayKey}/>
       <DashboardAnnouncements personId={person.id} />
       <PersonalEventInvitations items={personalInvitations} onResponded={id => {setPersonalInvitations(items=>items.filter(item=>item.id!==id)); void refreshPersonalEvents();}}/>
 
@@ -683,6 +690,7 @@ export default function DashboardV2() {
         <DashboardParodyButton/>
         <DashboardAssessmentsButton/>
         <DashboardArchiveButton/>
+        <DashboardDailyQuote quote={dailyQuote?.date === todayKey ? dailyQuote : null}/>
       </div>
       </div>
     </main>

@@ -23,6 +23,14 @@ export type DayTimelineEvent = {
 
 const clock = (minutes: number) => `${String(Math.floor(minutes / 60)).padStart(2, "0")}:${String(minutes % 60).padStart(2, "0")}`;
 
+function scrollToTimelineRow(row: HTMLElement, behavior: ScrollBehavior) {
+  const header = document.querySelector<HTMLElement>("[data-dashboard-header]");
+  const headerHeight = header?.getBoundingClientRect().height ?? 0;
+  const headerTop = header ? Number.parseFloat(getComputedStyle(header).top) || 0 : 0;
+  const inset = window.matchMedia("(min-width: 1024px)").matches ? 24 : headerHeight + headerTop + 68;
+  window.scrollTo({ top: Math.max(0, window.scrollY + row.getBoundingClientRect().top - inset), behavior });
+}
+
 export default function DayTimeline({ events, date, week, currentMinute, notes, onOpen, openingScroll = "focus" }: {
   events: DayTimelineEvent[];
   date: string;
@@ -49,9 +57,17 @@ export default function DayTimeline({ events, date, week, currentMinute, notes, 
   const nowLabel = <span className={styles.now}><i aria-hidden="true"/>Сейчас · {clock(currentMinute)}</span>;
   const currentGap = gaps.find(gap => gap.start <= currentMinute && currentMinute < gap.end);
   const focusKey = current?.key ?? currentGap?.key ?? next?.key ?? active.at(-1)?.key;
+  const jumpKey = current?.key ?? next?.key;
   const timeline = useRef<HTMLElement>(null);
   const list = useRef<HTMLOListElement>(null);
   const positionedDate = useRef<string | null>(null);
+
+  function jumpToEvent() {
+    const row = list.current?.querySelector<HTMLElement>("[data-timeline-jump]");
+    if (!row) return;
+    row.querySelector<HTMLElement>("[data-timeline-open]")?.focus({ preventScroll: true });
+    scrollToTimelineRow(row, reducedMotion ? "instant" : "smooth");
+  }
 
   useLayoutEffect(() => {
     const section = timeline.current;
@@ -110,17 +126,10 @@ export default function DayTimeline({ events, date, week, currentMinute, notes, 
         }
         const target = list.current?.querySelector<HTMLElement>("[data-timeline-focus]");
         if (!target) return;
-        const header = document.querySelector<HTMLElement>("[data-dashboard-header]");
-        const headerHeight = header?.getBoundingClientRect().height ?? 0;
-        const headerTop = header ? Number.parseFloat(getComputedStyle(header).top) || 0 : 0;
         // Only once per opening: clock ticks and data refreshes must not pull
         // someone away from the history they are reading.
         positionedDate.current = positionKey;
-        // The narrow layout also reserves room for the sticky header's fade.
-        const topInset = window.matchMedia("(min-width: 1024px)").matches
-          ? 24
-          : headerHeight + headerTop + 68;
-        window.scrollTo({top:Math.max(0, window.scrollY + target.getBoundingClientRect().top - topInset),behavior:"instant"});
+        scrollToTimelineRow(target, "instant");
       });
     });
     return () => cancelAnimationFrame(frame);
@@ -135,6 +144,10 @@ export default function DayTimeline({ events, date, week, currentMinute, notes, 
           <span className={styles.overviewDot} aria-hidden="true"/>
           <span><strong>{active.length}</strong> {active.length % 10 === 1 && active.length % 100 !== 11 ? "событие" : active.length % 10 >= 2 && active.length % 10 <= 4 && (active.length % 100 < 12 || active.length % 100 > 14) ? "события" : "событий"}</span>
         </div>
+        {jumpKey && <button type="button" className={styles.jump} onClick={jumpToEvent}>
+          {current ? "К текущему событию" : "К следующему событию"}
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3v10m-4-4 4 4 4-4"/></svg>
+        </button>}
       </div>
       <div className={styles.dayOverviewFinish}>
         <span>{lastEnd === undefined ? "Сегодня" : "Освободишься в"}</span>
@@ -155,11 +168,11 @@ export default function DayTimeline({ events, date, week, currentMinute, notes, 
         const progress = Math.max(0, Math.min(100, (currentMinute - start) / (end - start) * 100));
         const label = event.status === "cancelled" ? "Отменено" : event.status === "moved" ? "Перенесено" : event.attendance === "absence" ? "Меня не будет" : event.attendance === "late" ? "Опоздаю" : event.kind === "exam" ? "Экзамен" : event.kind === "credit" ? "Зачёт" : event.kind === "group" ? "" : event.kind === "rehearsal" ? "Репетиция" : event.kind === "personal" ? "Событие" : "Индивидуальное";
         const content = <><span className={styles.main}><span className={styles.titleRow}>{label && <span className={styles.kind}>{label}</span>}{current && <span className={styles.currentLabel}>Сейчас идёт</span>}{upcoming && <span className={styles.nextLabel}>Следующее · через {formatDuration(start - currentMinute)}</span>}</span><strong className={styles.title}>{event.title}</strong><span className={styles.metadata}>{[event.subtitle, event.detail].filter(Boolean).join(" · ")}</span>{event.status && <span className={styles.metadata}>{event.reason || (event.status === "cancelled" ? "Не учитывается в занятости" : "Занятие в новое время")}</span>}{(event.note || notes[event.key]) && <span className={styles.metadata}>● {event.note || notes[event.key]}</span>}</span><span className={styles.duration}>{formatDuration(end - start)}</span></>;
-        return <li key={row.key} data-timeline-focus={row.key === focusKey ? "" : undefined} className={`${styles.row} ${styles[event.kind]}`}>
+        return <li key={row.key} data-timeline-focus={row.key === focusKey ? "" : undefined} data-timeline-jump={row.key === jumpKey ? "" : undefined} className={`${styles.row} ${styles[event.kind]}`}>
           {index === nowBefore && !occupancy.gaps.some(gap => currentMinute >= gap.start && currentMinute < gap.end) && <div className={styles.beforeNow}>{nowLabel}</div>}
           <div className={styles.time} aria-label={`Время: ${event.start} — ${event.end}`}><time>{event.start}</time><time>{event.end}</time></div>
           <motion.div className={`${styles.card}${current ? ` ${styles.current}` : ""}${upcoming ? ` ${styles.next}` : ""}${event.status === "cancelled" ? ` ${styles.exception}` : ""}${event.status !== "cancelled" && end <= currentMinute ? ` ${styles.past}` : ""}`} initial={false} animate={{paddingBottom: current ? 20 : 16}} transition={{duration: reducedMotion ? 0 : .24}}>
-            {event.href ? <Link href={event.href} className={styles.open}>{content}</Link> : <button type="button" className={styles.open} onClick={()=>onOpen(event)} aria-label={`Открыть ${event.title}`}>{content}</button>}
+            {event.href ? <Link href={event.href} className={styles.open} data-timeline-open>{content}</Link> : <button type="button" className={styles.open} data-timeline-open onClick={()=>onOpen(event)} aria-label={`Открыть ${event.title}`}>{content}</button>}
             {current && <div className={styles.progressBlock}>
               <div className={styles.progressLabels}><span>До конца · {formatDuration(end - currentMinute)}</span><span>{Math.floor(progress)}%</span></div>
               <div className={styles.progress} role="progressbar" aria-label={`Прогресс: ${event.title}`} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.floor(progress)}><span style={{transform:`scaleX(${progress / 100})`}}/></div>

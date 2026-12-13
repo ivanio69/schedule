@@ -145,6 +145,14 @@ body .dashboard-section-head a { min-height:44px; display:inline-flex; align-ite
 body .dashboard-seminar-card { padding:18px; border-radius:16px; box-shadow:none; background:var(--surface) !important; border-color:var(--border) !important; }
 body .dashboard-seminar-card strong { font-weight:600; line-height:1.45; }
 body .dashboard-empty { padding:20px; border:1px dashed var(--border); border-radius:16px; background:transparent; color:var(--muted); line-height:1.6; }
+.dashboard-shortcuts .dashboard-daily-quote { margin:22px 0 0; padding:4px 12px; border-inline-start:2px solid var(--border-strong); }
+.dashboard-shortcuts .dashboard-daily-quote::before { display:none; }
+.dashboard-shortcuts .dashboard-daily-quote blockquote { font-size:15px; }
+.dashboard-day .scholarship-badge {
+  width:100%; margin:0; border:1px solid var(--border); color:var(--text); background:var(--surface);
+  justify-content:flex-start; box-shadow:none; animation:none;
+}
+.dashboard-day .scholarship-badge span { color:var(--success); background:var(--surface-raised); animation:none; }
 
 @media (min-width:1024px) {
   body .dashboard-v2:not(.dashboard-choose) { width:min(1200px,calc(100% - 64px)); padding-bottom:40px; }
