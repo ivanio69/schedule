@@ -1,7 +1,9 @@
 "use client";
 
 import { useId, useState, type KeyboardEvent } from "react";
-import type { Lesson, Rehearsal } from "@/lib/schedule";
+import { lessonKey, type Lesson, type Rehearsal } from "@/lib/schedule";
+import type { TaskEvent } from "@/lib/tasks";
+import AddLinkedTask from "./AddLinkedTask";
 import type { ScheduleIndividualLesson } from "@/components/IndividualLessonCard";
 import EventTiming from "@/components/EventTiming";
 import LessonAttendanceQuickActions from "@/components/LessonAttendanceQuickActions";
@@ -37,6 +39,21 @@ function noteKey(details: EventDetails) {
     : [lesson.class, lesson.timeStart, lesson.timeEnd, lesson.auditorium, lesson.group.join(",")].join("|");
 }
 
+function linkedTaskEvent(details: EventDetails, date: string, personId: string): TaskEvent | null {
+  const { item } = details;
+  const time = { start: item.timeStart, end: item.timeEnd };
+  if (details.type === "lesson") {
+    const lesson = details.item;
+    if (lesson.occurrence?.status === "cancelled") return null;
+    return {
+      ...time, kind: "lesson", id: lesson.occurrence?.key ?? lessonKey(lesson),
+      date: lesson.occurrence?.date ?? date, title: lesson.class,
+    };
+  }
+  if (details.type === "individual" && details.item.personId !== personId) return null;
+  return { ...time, kind: details.type, id: details.item.id, date, title: details.item.subject };
+}
+
 export default function EventDetailsContent({ details, lessonDate, creatorId, personName, onEditRehearsal, onDeleteRehearsal }: Props) {
   const [notice, setNotice] = useState("");
   const tabsId = useId();
@@ -57,6 +74,7 @@ export default function EventDetailsContent({ details, lessonDate, creatorId, pe
   };
   const spectator = details.type === "rehearsal" && !isRehearsalParticipant(details.item, creatorId, personName);
   const date = details.type === "lesson" ? lessonDate : details.item.date;
+  const taskEvent = creatorId ? linkedTaskEvent(details, date, creatorId) : null;
   const today = (() => { const now = new Date(); return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`; })();
   const showRehearsalTimer = details.type !== "rehearsal" || date === today;
 
@@ -161,6 +179,7 @@ export default function EventDetailsContent({ details, lessonDate, creatorId, pe
     />}
     <div className="details-modal__personal-note"><PersonalEventNote noteKey={noteKey(details)}/></div>
     <div className="details-modal__share">
+      {taskEvent && <AddLinkedTask key={`${taskEvent.kind}:${taskEvent.id}:${date}`} event={taskEvent} date={date}/>}
       <button type="button" onClick={() => void copyLink()}>↗ Скопировать ссылку</button>
       <button type="button" onClick={downloadCalendar}>＋ В календарь</button>
       {notice && <span role="status">{notice}</span>}

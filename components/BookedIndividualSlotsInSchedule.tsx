@@ -3,6 +3,7 @@ import { useEffect, useMemo, useState, type ReactNode } from "react";
 import type { IndividualSlot } from "@/lib/individual-slots";
 import LoadingState from "@/components/LoadingState";
 import PersonalEventNote from "@/components/PersonalEventNote";
+import AddLinkedTask from "./AddLinkedTask";
 
 type Slot = IndividualSlot & { studentNames?: string[] };
 export default function BookedIndividualSlotsInSchedule({ date, personId, emptyState }: { date: string; personId: string; emptyState?: ReactNode }) {
@@ -32,6 +33,9 @@ export default function BookedIndividualSlotsInSchedule({ date, personId, emptyS
           <p>{slot.professor}{slot.auditorium ? ` · ${slot.auditorium}` : ""}</p>
           {slot.note && <small>{slot.note}</small>}
           <PersonalEventNote noteKey={`individual-slot:${slot.id}`}/>
+          <div className="event-linked-task-row"><AddLinkedTask event={{
+            kind: "slot", id: slot.id, date: slot.date, title: slot.subject, start: slot.timeStart, end: slot.timeEnd,
+          }}/></div>
         </div>
       </article>)}
     </div>

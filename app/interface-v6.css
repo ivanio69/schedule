@@ -187,6 +187,9 @@ body .details-modal__list dd { font-size:14px; overflow-wrap:anywhere; }
 body .details-modal__share { flex-wrap:wrap; gap:8px; margin-top:20px; }
 body .details-modal__share button { min-height:44px; padding:10px 12px; font-size:12px; font-weight:500; }
 body .details-modal__share>span { flex-basis:100%; font-size:12px; }
+.event-linked-task-row { display:flex; margin-top:12px; }
+body .add-linked-task { display:inline-flex; align-items:center; gap:7px; min-height:44px; margin:0; text-align:left; font-size:12px; }
+body .add-linked-task>span { flex-basis:auto; font-size:17px; line-height:1; }
 body .details-modal__actions { flex-wrap:wrap; gap:10px; }
 body .details-modal__actions>:is(a,button) { min-height:44px; }
 body .event-timing { padding:16px; background:var(--surface-raised); border-color:var(--border); }

@@ -4,7 +4,7 @@ import dynamic from "next/dynamic";
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
 const TaskEditor = dynamic(() => import("./TaskEditor"));
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
-import { sortTasks, taskWhen, type ResolvedTask, type TaskDay } from "@/lib/tasks";
+import { sortTasks, taskDayChangedEvent, taskWhen, type ResolvedTask, type TaskDay } from "@/lib/tasks";
 import styles from "./Tasks.module.css";
 
 function TasksBlock({ date, newTaskOpen = false, onNewTaskClose, revealReady = true }: {
@@ -38,10 +38,20 @@ function TasksBlock({ date, newTaskOpen = false, onNewTaskClose, revealReady = t
     latestRefresh.current = refresh;
     const initial = window.setTimeout(() => void refresh(), 0);
     const onFocus = () => { if (!document.hidden && !pending.current.size) void refresh(); };
+    const onDayChanged = (event: Event) => {
+      if ((event as CustomEvent<string>).detail === date) void refresh();
+    };
     window.addEventListener("focus", onFocus);
+    window.addEventListener(taskDayChangedEvent, onDayChanged);
     document.addEventListener("visibilitychange", onFocus);
-    return () => { window.clearTimeout(initial); controller.current?.abort(); window.removeEventListener("focus", onFocus); document.removeEventListener("visibilitychange", onFocus); };
-  }, [refresh]);
+    return () => {
+      window.clearTimeout(initial);
+      controller.current?.abort();
+      window.removeEventListener("focus", onFocus);
+      window.removeEventListener(taskDayChangedEvent, onDayChanged);
+      document.removeEventListener("visibilitychange", onFocus);
+    };
+  }, [date, refresh]);
   async function complete(task: ResolvedTask) {
     if (pending.current.has(task.id)) return;
     pending.current.add(task.id); setBusyIds([...pending.current]); setFailure(null);
