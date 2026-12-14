@@ -40,8 +40,8 @@ const sectionIcons = {
   app: "M7 3h10v18H7z M11 17h2",
 };
 
-export function SettingsSection({ title, children, icon, defaultOpen = false }: { title: string; icon: keyof typeof sectionIcons; children: ReactNode; defaultOpen?: boolean }) {
-  return <details className={styles.section} open={defaultOpen}>
+export function SettingsSection({ title, children, icon }: { title: string; icon: keyof typeof sectionIcons; children: ReactNode }) {
+  return <details className={styles.section}>
     <summary><svg className={styles.sectionIcon} viewBox="0 0 24 24" aria-hidden="true"><path d={sectionIcons[icon]}/></svg><h2>{title}</h2><svg className={styles.chevron} viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></summary>
     <div className={styles.content}>{children}</div>
   </details>;

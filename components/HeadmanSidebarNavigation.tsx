@@ -1,9 +1,8 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import Link from "next/link";
+import { useState, type ReactNode } from "react";
+import ManagementWorkspace, { type WorkspaceGroup } from "./ManagementWorkspace";
 import { resetLocalAppearance } from "@/lib/appearance-client";
-import styles from "./HeadmanPanel.module.css";
 import type { HeadmanTab } from "@/components/HeadmanPanel";
 
 type Props={
@@ -12,29 +11,16 @@ type Props={
   affectedLessons:number;
   reports:number;
   actorName:string;
+  children:ReactNode;
 };
 
-const ITEMS:{id:HeadmanTab;label:string;icon:string}[]=[
-  {id:"today",label:"Сегодня",icon:"●"},
-  {id:"assessments",label:"Зачёты и экзамены",icon:"▦"},
-  {id:"reports",label:"Отметки",icon:"≡"},
-  {id:"announcements",label:"Объявления",icon:"✦"},
-  {id:"analytics",label:"Аналитика",icon:"⌁"},
-  {id:"anger",label:"Гневная кнопка",icon:"!"},
-];
+export const headmanSections: Record<HeadmanTab, string> = {
+  today: "Сегодня", assessments: "Зачёты и экзамены", reports: "Отметки",
+  announcements: "Объявления", analytics: "Аналитика", anger: "Гневная кнопка",
+};
 
-export default function HeadmanSidebarNavigation({active,onChange,affectedLessons,reports,actorName}:Props){
-  const [drawerOpen,setDrawerOpen]=useState(false);
+export default function HeadmanSidebarNavigation({active,onChange,affectedLessons,reports,actorName,children}:Props){
   const [loggingOut,setLoggingOut]=useState(false);
-  useEffect(()=>{
-    if(!drawerOpen)return;
-    const previous=document.body.style.overflow;
-    document.body.style.overflow="hidden";
-    const onKeyDown=(event:KeyboardEvent)=>{if(event.key==="Escape")setDrawerOpen(false)};
-    window.addEventListener("keydown",onKeyDown);
-    return()=>{document.body.style.overflow=previous;window.removeEventListener("keydown",onKeyDown)};
-  },[drawerOpen]);
-  const select=(tab:HeadmanTab)=>{onChange(tab);setDrawerOpen(false)};
   const logout=async()=>{
     if(loggingOut)return;
     setLoggingOut(true);
@@ -45,26 +31,15 @@ export default function HeadmanSidebarNavigation({active,onChange,affectedLesson
       window.location.replace("/login");
     }
   };
-  return <>
-    <div className={styles.headmanMobileBar}>
-      <button type="button" className={styles.headmanBurger} onClick={()=>setDrawerOpen(true)} aria-label="Открыть меню старосты"><span/><span/><span/></button>
-      <div className={styles.headmanMobileBrand}><b>214Р</b><span>Панель старосты</span></div>
-      <Link href="/" className={styles.headmanMobileExit} aria-label="Вернуться в приложение">↗</Link>
-    </div>
-    <button type="button" className={styles.headmanBackdrop+(drawerOpen?" "+styles.headmanBackdropOpen:"")} onClick={()=>setDrawerOpen(false)} aria-label="Закрыть меню"/>
-    <aside className={styles.headmanSidebar+(drawerOpen?" "+styles.headmanSidebarOpen:"")}>
-      <header className={styles.headmanSidebarHead}>
-        <div className={styles.headmanSidebarBrand}><span>214Р</span><div><strong>Староста</strong><small>{actorName}</small></div></div>
-        <button type="button" className={styles.headmanSidebarClose} onClick={()=>setDrawerOpen(false)} aria-label="Закрыть меню">×</button>
-      </header>
-      <nav className={styles.headmanSidebarNav} aria-label="Разделы панели старосты">
-        <p>Работа</p>
-        {ITEMS.map(item=><button type="button" key={item.id} className={active===item.id?styles.headmanSidebarActive:""} onClick={()=>select(item.id)}><i>{item.icon}</i><span>{item.label}</span>{item.id==="today"&&affectedLessons>0?<b>{affectedLessons}</b>:item.id==="reports"&&reports>0?<b>{reports}</b>:null}</button>)}
-      </nav>
-      <footer className={styles.headmanSidebarFooter}>
-        <Link href="/"><i>←</i><span>В приложение</span></Link>
-        <button type="button" disabled={loggingOut} onClick={()=>void logout()}><i>↪</i><span>{loggingOut?"Выходим…":"Выйти"}</span></button>
-      </footer>
-    </aside>
-  </>;
+  const item = (id: HeadmanTab, icon: WorkspaceGroup["items"][number]["icon"], count = 0) => ({
+    icon, count, label: headmanSections[id], current: active === id, action: () => onChange(id),
+  });
+  const groups: WorkspaceGroup[] = [
+    { label: "Учёба", items: [item("today","calendar",affectedLessons), item("reports","list",reports), item("assessments","book")] },
+    { label: "Группа", items: [item("announcements","megaphone"), item("anger","alert"), item("analytics","analytics")] },
+  ];
+  return <ManagementWorkspace title="Панель старосты" section={headmanSections[active]} subtitle={actorName} groups={groups}
+    footer={[{ label: loggingOut ? "Выходим…" : "Выйти", icon: "exit", action: () => void logout(), disabled: loggingOut }]}>
+    {children}
+  </ManagementWorkspace>;
 }

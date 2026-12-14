@@ -11,7 +11,7 @@ import { attendanceReasonText, type AttendanceReport } from "@/lib/attendance";
 import HeadmanAnnouncements from "@/components/HeadmanAnnouncements";
 import dynamic from "next/dynamic";
 const AssessmentsPage = dynamic(() => import("@/components/AssessmentsPage"));
-import HeadmanSidebarNavigation from "@/components/HeadmanSidebarNavigation";
+import HeadmanSidebarNavigation, { headmanSections } from "@/components/HeadmanSidebarNavigation";
 
 type Overview={
   actor:Person;
@@ -185,14 +185,12 @@ export default function HeadmanPanel(){
   if(loading&&!overview)return <main className={styles.page}><div className={styles.loading}>Загружаем…</div></main>;
   if(!overview)return <main className={styles.page}><div className={styles.loading}>{status||"Нет данных"}</div></main>;
 
-  const tabTitle:Record<HeadmanTab,string>={assessments:"Зачёты и экзамены",today:"Сегодня",reports:"Отметки",announcements:"Объявления",analytics:"Аналитика",anger:"Гневная кнопка"};
-  return <div className={styles.workspace}>
-    <HeadmanSidebarNavigation active={tab} onChange={setTab} affectedLessons={affectedLessons} reports={reports.length} actorName={overview.actor.name}/>
+  return <HeadmanSidebarNavigation active={tab} onChange={setTab} affectedLessons={affectedLessons} reports={reports.length} actorName={overview.actor.name}>
     <main className={styles.page}>
     <header className={styles.topbar}>
       <div>
-        <strong>{tabTitle[tab]}</strong>
-        <span>Панель старосты · {displayToday()}</span>
+        <span>{displayToday()}</span>
+        <h1>{headmanSections[tab]}</h1>
       </div>
       <button className={styles.refresh} type="button" disabled={loading} onClick={()=>void load()} aria-label="Обновить">↻</button>
     </header>
@@ -203,10 +201,11 @@ export default function HeadmanPanel(){
         <div><strong>{absentPeopleToday}</strong><span>не будет</span></div>
         <div><strong>{latePeopleToday}</strong><span>опоздают</span></div>
         <div><strong>{affectedLessons}</strong><span>пар с отметками</span></div>
-        {currentLesson&&<div className={styles.currentSummary}><span>сейчас</span><strong>{currentLesson.lesson.start} · {currentLesson.lesson.title}</strong></div>}
       </div>
 
-      <section className={styles.todayLessons}>
+      {currentLesson&&<div className={styles.now}><span>Сейчас</span><strong>{currentLesson.lesson.start} · {currentLesson.lesson.title}</strong></div>}
+      <section className={styles.todayLessons} aria-label="Пары и отметки">
+        <h2 className={styles.lessonHeading}>Пары и отметки</h2>
         {lessonRows.length?lessonRows.map(({lesson,absence,late,current})=><article className={styles.lessonRow+(current?" "+styles.currentLesson:"")} key={lesson.key}>
           <div className={styles.lessonTime}><strong>{lesson.start}</strong><small>{current?"сейчас":lesson.end}</small></div>
           <div className={styles.lessonMain}><strong>{lesson.title}</strong><small>{lesson.auditorium||"—"}</small></div>
@@ -294,5 +293,5 @@ export default function HeadmanPanel(){
       </motion.section>
     </motion.div>}</AnimatePresence>,document.body)}
     </main>
-  </div>;
+  </HeadmanSidebarNavigation>;
 }
