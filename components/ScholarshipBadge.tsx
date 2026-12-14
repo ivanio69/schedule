@@ -1,8 +1,5 @@
 "use client";
 
-import { createPortal } from "react-dom";
-import { useEffect, useState } from "react";
-
 function parseDate(date?: Date | string) {
   return date ? new Date(typeof date === "string" ? `${date}T12:00:00` : date) : new Date();
 }
@@ -20,31 +17,16 @@ function isScholarshipDate(value: Date) {
 }
 
 export function ScholarshipBadge({ date }: { date?: Date | string }) {
-  const [visible, setVisible] = useState(false);
-  const [target, setTarget] = useState<HTMLElement | null>(null);
-
-  useEffect(() => {
-    setVisible(isScholarshipDate(parseDate(date)));
-
-    const findTarget = () => setTarget(document.querySelector<HTMLElement>(".dashboard-scholarship-slot"));
-    findTarget();
-    const observer = new MutationObserver(findTarget);
-    observer.observe(document.body, { childList: true, subtree: true });
-    return () => observer.disconnect();
-  }, [date]);
-
-  if (!target) return null;
-
-  return createPortal(
-    <div className={`scholarship-slot-wrap dashboard-scholarship-wrap${visible ? " is-visible" : ""}`} aria-hidden={!visible}>
+  if (!isScholarshipDate(parseDate(date))) return null;
+  return (
+    <div className="scholarship-slot-wrap dashboard-scholarship-wrap is-visible">
       <div className="scholarship-slot-inner">
-        <div className="scholarship-badge" role={visible ? "status" : undefined}>
+        <div className="scholarship-badge" role="status">
           <span aria-hidden="true">₽</span>
           <strong>Сегодня стипендия</strong>
         </div>
       </div>
-    </div>,
-    target,
+    </div>
   );
 }
 

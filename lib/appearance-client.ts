@@ -34,7 +34,7 @@ export function applyAppearance(
   }
 
   root.dataset.theme = settings.theme;
-  document.querySelector('meta[name="theme-color"]')?.setAttribute("content", settings.theme === "light" ? "#f5f5f6" : "#09090b");
+  document.querySelector('meta[name="theme-color"]')?.setAttribute("content", settings.theme === "light" ? "#f5f6f9" : "#121417");
   root.dataset.accentMode = settings.appAccentMode;
   root.dataset.accent = nextAccent;
   root.dataset.rehearsalAccent = settings.rehearsalAccent;

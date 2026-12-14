@@ -1,0 +1,50 @@
+.workspace { --workspace-nav:228px; --workspace-inset:clamp(20px,3vw,48px); --workspace-top:env(safe-area-inset-top,0px); display:grid; grid-template-columns:var(--workspace-nav) minmax(0,1fr); min-height:100dvh; }
+.workspace[data-collapsed="true"] { --workspace-nav:72px; }
+:global(body:has(.dev-environment-banner)) .workspace { --workspace-top:calc(42px + env(safe-area-inset-top,0px)); }
+.sidebar,.drawerPanel { display:flex; flex-direction:column; min-height:0; color:var(--text); background:var(--surface); }
+.sidebar { position:sticky; top:var(--workspace-top); height:calc(100dvh - var(--workspace-top)); border-inline-end:1px solid var(--border); }
+.brand { display:flex; align-items:center; gap:9px; min-height:72px; padding:12px; }
+.mark { display:grid; place-items:center; flex:none; width:38px; height:38px; border-radius:11px; background:var(--accent); color:var(--accent-text); font-size:11px; font-weight:750; letter-spacing:-.03em; }
+.brandCopy { display:grid; gap:2px; min-width:0; flex:1; }
+.brandCopy strong,.brandCopy small { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.brandCopy strong { font-size:13px; font-weight:650; }
+.brandCopy small { color:var(--muted); font-size:11px; }
+.iconButton { display:grid; place-items:center; flex:none; width:44px; height:44px; border:0; border-radius:10px; color:var(--muted-strong); background:transparent; cursor:pointer; }
+.iconButton:hover { color:var(--text); background:var(--surface-hover); }
+.iconButton svg,.navItem svg { flex:none; width:19px; height:19px; }
+.navigation { flex:1; min-height:0; overflow:auto; overscroll-behavior:contain; padding:4px 10px 12px; scrollbar-width:thin; }
+.navGroup { display:grid; gap:2px; margin-bottom:13px; }
+.navGroup:last-child { margin-bottom:0; }
+.navGroup p { margin:0; padding:5px 10px; color:var(--muted); font-size:10px; font-weight:650; letter-spacing:.045em; text-transform:uppercase; }
+.navItem { display:flex; align-items:center; gap:10px; width:100%; min-height:40px; padding:6px 10px; border:0; border-radius:9px; color:var(--muted-strong); background:transparent; cursor:pointer; font:inherit; font-size:13px; text-decoration:none; text-align:left; }
+.navItem>span { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; }
+.navItem:hover { color:var(--text); background:var(--surface-hover); }
+.navItem[aria-current="page"] { color:var(--text); background:var(--accent-soft); font-weight:650; }
+.navItem[aria-current="page"] svg { color:var(--accent); }
+.navItem>small { flex:none; padding:2px 6px; border-radius:6px; color:var(--accent); background:var(--surface-raised); font-size:11px; }
+.navItem:disabled { opacity:.5; cursor:default; }
+.navItem:focus-visible,.iconButton:focus-visible { outline:2px solid var(--accent); outline-offset:-2px; }
+.footer { display:grid; padding:8px 10px max(10px,env(safe-area-inset-bottom,0px)); border-top:1px solid var(--border); }
+.main { min-width:0; }
+.content { box-sizing:border-box; width:100%; max-width:1420px; margin-inline:auto; padding:clamp(18px,3vw,42px) var(--workspace-inset) 64px; }
+.content :global(.admin-shell) { box-sizing:border-box; width:100%; max-width:none; margin:0; padding:0; }
+.mobileBar,.drawer:not([open]) { display:none; }
+.workspace[data-collapsed="true"] .sidebar .brand { display:grid; justify-items:center; gap:5px; }
+.workspace[data-collapsed="true"] .sidebar :is(.brandCopy,.navItem>span,.navItem>small,.navGroup p) { display:none; }
+.workspace[data-collapsed="true"] .sidebar .navItem { justify-content:center; padding-inline:4px; }
+
+@media (max-width:860px) {
+  .workspace { display:block; --workspace-inset:clamp(12px,4vw,25px); }
+  .sidebar { display:none; }
+  .mobileBar { position:sticky; top:var(--workspace-top); z-index:40; display:grid; grid-template-columns:44px minmax(0,1fr) 44px; align-items:center; gap:8px; min-height:59px; padding:5px var(--workspace-inset); border-bottom:1px solid var(--border); background:var(--surface); }
+  .mobileBar>div { display:grid; gap:1px; min-width:0; }
+  .mobileBar strong,.mobileBar small { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .mobileBar strong { font-size:14px; }
+  .mobileBar small { color:var(--muted); font-size:11px; }
+  .drawer { position:fixed; inset:0 auto 0 0; width:min(340px,88vw); height:100dvh; max-height:none; max-width:none; margin:0; padding:0; border:0; background:var(--surface); }
+  .drawer[open] { display:block; }
+  .drawer::backdrop { background:#0009; }
+  .drawerPanel { height:100%; padding-top:env(safe-area-inset-top,0px); }
+  .navItem { min-height:44px; }
+  :global(body):has(.drawer[open]) { overflow:hidden; }
+}

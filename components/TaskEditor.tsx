@@ -4,11 +4,11 @@ import { useEffect, useState } from "react";
 import TaskDialog from "./TaskDialog";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import TaskEventPicker from "./TaskEventPicker";
-import { normalizeTask, validTaskDate, type ResolvedTask, type TaskDay, type TaskLink, type TaskTiming } from "@/lib/tasks";
+import { normalizeTask, validTaskDate, type ResolvedTask, type TaskDay, type TaskEvent, type TaskLink, type TaskTiming } from "@/lib/tasks";
 import styles from "./Tasks.module.css";
 
-export default function TaskEditor({ date, task, onClose, onSaved }: {
-  date: string; task?: ResolvedTask; onClose: () => void; onSaved: () => void;
+export default function TaskEditor({ date, task, initialEvent, onClose, onSaved }: {
+  date: string; task?: ResolvedTask; initialEvent?: TaskEvent; onClose: () => void; onSaved: (date: string) => void;
 }) {
   const reducedMotion = useReducedMotion();
   const [closing, setClosing] = useState(false);
@@ -17,7 +17,7 @@ export default function TaskEditor({ date, task, onClose, onSaved }: {
   const [timing, setTiming] = useState<TaskTiming>(task?.timing ?? "anytime");
   const [time, setTime] = useState(task?.time || "18:00");
   const [notes, setNotes] = useState(task?.notes ?? "");
-  const [event, setEvent] = useState<TaskLink | null>(task?.event ?? null);
+  const [event, setEvent] = useState<TaskLink | null>(() => task ? task.event : initialEvent ? { kind: initialEvent.kind, id: initialEvent.id, date: initialEvent.date } : null);
   const [day, setDay] = useState<TaskDay | null>(null);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState("");
@@ -44,7 +44,7 @@ export default function TaskEditor({ date, task, onClose, onSaved }: {
       const response = await fetch("/api/tasks", { method: remove ? "DELETE" : task ? "PUT" : "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ...input, id: task?.id, revision: task?.revision }) });
       const data = await response.json();
       if (!response.ok) throw new Error(data.error ?? "Не удалось сохранить задачу");
-      onSaved(); setClosing(true);
+      onSaved(taskDate); setClosing(true);
     } catch (failure) { setError(failure instanceof Error ? failure.message : "Не удалось сохранить задачу"); }
     finally { setSaving(false); }
   }
@@ -66,7 +66,7 @@ export default function TaskEditor({ date, task, onClose, onSaved }: {
       {timing === "time" && <motion.label key="time" initial={{opacity:0,height:reducedMotion?"auto":0}} animate={{opacity:1,height:"auto"}} exit={{opacity:0,height:reducedMotion?"auto":0}} transition={{duration:reducedMotion?0:.18}} className={styles.timingDetail}>Время<input type="time" required value={time} onChange={e => setTime(e.target.value)} /></motion.label>}
       {timing === "after-classes" && <motion.p key="after" initial={{opacity:0,y:reducedMotion?0:5}} animate={{opacity:1,y:0}} exit={{opacity:0}} transition={{duration:reducedMotion?0:.16}} className={styles.hint}>{loading ? "Проверяем расписание…" : loadError ? "Время появится после загрузки расписания" : day?.afterClassesTime ? `Пары заканчиваются в ${day.afterClassesTime}. Время обновится при изменении расписания.` : "На эту дату пар нет. Задача останется в списке на выбранный день."}</motion.p>}
       </AnimatePresence>
-      <TaskEventPicker key={taskDate} events={events} value={event} fallback={task?.linkedEvent} loading={loading} error={loadError} onChange={setEvent} onRetry={() => { setLoading(true); setLoadError(""); setAttempt(value => value + 1); }}/>
+      <TaskEventPicker key={taskDate} events={events} value={event} fallback={task ? task.linkedEvent : loading || loadError ? initialEvent : undefined} loading={loading} error={loadError} onChange={setEvent} onRetry={() => { setLoading(true); setLoadError(""); setAttempt(value => value + 1); }}/>
       <label>Заметки<textarea maxLength={2000} value={notes} onChange={e => setNotes(e.target.value)} placeholder="Детали, которые важно не забыть" /></label>
       {error && <p className={styles.error} role="alert">{error}</p>}
       <div className={styles.actions}>{task && <button type="button" className={styles.danger} disabled={saving} onClick={() => { setDeleting(true); setError(""); }}>Удалить</button>}<button type="button" disabled={saving} onClick={() => setClosing(true)}>Отмена</button><button type="submit" className={styles.primary} disabled={saving}>{saving ? "Сохраняю…" : task ? "Сохранить" : "Добавить задачу"}</button></div>

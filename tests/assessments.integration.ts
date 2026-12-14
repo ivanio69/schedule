@@ -74,6 +74,23 @@ async function main() {
     const schedule = await (await scheduleRoute.GET(new Request("http://localhost/api/schedule?date=2027-01-10&personId=user"))).json();
     assert.equal(schedule.assessments[0].id, id);
     assert.equal("comments" in schedule.assessments[0], false);
+    const dates = ["2027-01-03", "2027-01-04", "2027-01-10", "2027-01-11"];
+    await db.collection("rehearsals").insertMany(dates.map(date => ({
+      id: date, date, subject: "Репетиция", timeStart: "12:00", timeEnd: "13:00",
+      creatorId: "user", participants: [], createdAt: date,
+    })));
+    await db.collection("individual_lessons").insertMany(dates.map(date => ({
+      id: date, date, personId: "user", subject: "Индивидуальное", timeStart: "14:00", timeEnd: "15:00",
+    })));
+    const getAgenda = (query: string) => scheduleRoute.GET(new Request(`http://localhost/api/schedule?${query}`));
+    const week = await (await getAgenda("date=2027-01-04&through=2027-01-10")).json();
+    assert.deepEqual(week.rehearsals.map((item: { date: string }) => item.date), dates.slice(1, 3));
+    assert.deepEqual(week.individualLessons.map((item: { date: string }) => item.date), dates.slice(1, 3));
+    const day = await (await getAgenda("date=2027-01-04")).json();
+    assert.deepEqual(day.rehearsals.map((item: { date: string }) => item.date), [dates[1]]);
+    for (const query of ["through=2027-01-10", "date=2027-01-04&through=2027-01-11", "date=2027-01-10&through=2027-01-04", "date=2027-02-29&through=2027-03-01"]) {
+      assert.equal((await getAgenda(query)).status, 400);
+    }
     assert.equal((await request("DELETE", "headman", undefined, `?id=${id}&revision=1`)).status, 409);
     assert.equal((await request("DELETE", "admin", undefined, `?id=${id}&revision=2`)).status, 200);
     assert.equal((await request("GET", "user", undefined, `?id=${id}`)).status, 404);

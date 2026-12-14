@@ -40,6 +40,8 @@ const db = {
 const dependencies = {
   'next/server': { NextResponse: { json: (body, options) => Response.json(body, options) } },
   '@/lib/database': db,
+  '@/lib/assessment-database': { getAssessments: async () => [] },
+  '@/lib/assessments': {},
   '@/lib/rehearsals': helpers,
   '@/lib/push': { sendPush: async () => { throw new Error('Read must not send notifications'); } },
   '@/lib/schedule': { filterScheduleByChinaMode: value => value },
@@ -101,6 +103,10 @@ test('nonparticipant modal shows static time without mounting the live timer', (
   const empty = { __esModule: true, default: () => null };
   const { default: EventDetailsContent } = load('components/EventDetailsContent.tsx', {
     '@/lib/rehearsals': helpers,
+    '@/lib/schedule': {},
+    '@/lib/shared-read': {},
+    './AddLinkedTask': empty,
+    './PersonAvatar': empty,
     '@/components/EventTiming': { __esModule: true, default: () => createElement('div', { 'data-live-timer': true }) },
     '@/components/LessonAttendanceQuickActions': empty,
     '@/components/PersonalEventNote': empty,
@@ -114,4 +120,6 @@ test('nonparticipant modal shows static time without mounting the live timer', (
   assert.doesNotMatch(spectator, /data-live-timer/);
   assert.match(spectator, /18:00–20:00/);
   assert.match(modal(people[1]), /data-live-timer/);
+  assert.match(modal(people[0]), /href="\/schedule\?date=[^"]+&amp;rehearsal=simple&amp;edit=1"/);
+  assert.match(modal(people[0]), /Показать участников: 1/);
 });

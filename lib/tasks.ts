@@ -6,6 +6,7 @@ export type Task = TaskInput & { id: string; creatorId: string; completed: boole
 export type TaskEvent = TaskLink & { title: string; start: string; end: string; cancelled?: boolean };
 export type ResolvedTask = Task & { effectiveDate: string; scheduledTime: string | null; linkedEvent: TaskEvent | null; linkMissing: boolean };
 export type TaskDay = { tasks: ResolvedTask[]; events: TaskEvent[]; afterClassesTime: string | null };
+export const taskDayChangedEvent = "schedule-task-day-changed";
 
 export const taskEventLabels: Record<TaskEventKind, string> = { lesson: "Пара", rehearsal: "Репетиция", individual: "Индивидуальное", slot: "Индивидуальное", personal: "Событие" };
 export function validTaskDate(value: unknown): value is string {

@@ -10,24 +10,34 @@ import {
 } from "@/lib/announcements";
 
 type VisibleAnnouncement = DashboardAnnouncement & { acknowledgedAt?: string | null };
+export type AnnouncementSummary = { total: number; unacknowledged: number; failed: boolean };
 
-export default function DashboardAnnouncements({ personId }: { personId: string }) {
-  return <AnnouncementsContent key={personId} personId={personId} />;
+export default function DashboardAnnouncements({ personId, onSummary }: { personId: string; onSummary?: (summary: AnnouncementSummary) => void }) {
+  return <AnnouncementsContent key={personId} personId={personId} onSummary={onSummary} />;
 }
 
-function AnnouncementsContent({ personId }: { personId: string }) {
+function AnnouncementsContent({ personId, onSummary }: { personId: string; onSummary?: (summary: AnnouncementSummary) => void }) {
   const [artEnabled, setArtEnabled] = useState(false);
   const [artDismissed, setArtDismissed] = useState(true);
   const [items, setItems] = useState<VisibleAnnouncement[]>([]);
   const [ackBusy, setAckBusy] = useState<string | null>(null);
   const [resolved, setResolved] = useState(false);
+  const [failed, setFailed] = useState(false);
   const [visible, setVisible] = useState(false);
+  const unacknowledged = items.filter(item => item.requiresAcknowledgement && !item.acknowledgedAt).length;
+
+  useEffect(() => {
+    if (resolved) onSummary?.({ total: items.length, unacknowledged, failed });
+  }, [failed, items.length, onSummary, resolved, unacknowledged]);
 
   useEffect(() => {
     let stopped = false;
 
     void fetch("/api/announcements?personId=" + encodeURIComponent(personId), { cache: "no-store" })
-      .then(response => response.ok ? response.json() : null)
+      .then(response => {
+        if (!response.ok) throw new Error("Не удалось загрузить объявления");
+        return response.json();
+      })
       .then(data => {
         if (stopped) return;
         try { setArtDismissed(localStorage.getItem(artBannerDismissalKey(personId)) === "1"); }
@@ -39,6 +49,7 @@ function AnnouncementsContent({ personId }: { personId: string }) {
       .catch(() => {
         if (stopped) return;
         setItems([]);
+        setFailed(true);
         setResolved(true);
       });
 

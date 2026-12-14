@@ -1,5 +1,8 @@
 "use client";
 import { fetchSharedRead } from "@/lib/shared-read";
+import { loadDashboardDailyQuote, type DashboardDailyQuoteData } from "@/lib/dashboard-daily-quote";
+import DashboardDailyQuote from "./DashboardDailyQuote";
+import { ScholarshipBadge } from "./ScholarshipBadge";
 import dynamic from "next/dynamic";
 import { useVisibleClock } from "@/lib/visible-clock";
 import { useEntranceComplete } from "@/lib/use-entrance-complete";
@@ -26,7 +29,10 @@ import type { EventDetails } from "@/components/EventDetailsContent";
 const EventDetailsContent = dynamic(() => import("@/components/EventDetailsContent"));
 import type { PersonalEvent } from "@/lib/personal-events";
 import LoadingState from "@/components/LoadingState";
-import DashboardAnnouncements from "@/components/DashboardAnnouncements";
+import DashboardAnnouncements, { type AnnouncementSummary } from "@/components/DashboardAnnouncements";
+import DashboardUpdates from "./DashboardUpdates";
+import PersonAvatar from "./PersonAvatar";
+import { useProfileIdentity } from "@/lib/use-profile-identity";
 import BirthdayGreeting from "@/components/BirthdayGreeting";
 import { BirthdayPersonContext } from "@/components/BirthdayCelebration";
 import { isBirthdayToday } from "@/lib/birthdays";
@@ -43,15 +49,6 @@ const mins = (v: string) => {
 };
 const dateKey = (d: Date) =>
   `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
-const todayIndex = () => {
-  const d = new Date().getDay();
-  return d === 0 ? -1 : d - 1;
-};
-const dayDate = (i: number) => {
-  const d = new Date();
-  d.setDate(d.getDate() + i - (d.getDay() - 1));
-  return d;
-};
 const noteKey = (date: string, start: string, title: string) =>
   `${date}|${start}|${title}`;
 const pick = (items: string[], seed: string) => {
@@ -77,12 +74,14 @@ type Event = {
   rehearsalId?: string;
 };
 export default function DashboardV2() {
+  const [announcementSummary, setAnnouncementSummary] = useState<AnnouncementSummary | null>(null);
+  const [dailyQuote, setDailyQuote] = useState<DashboardDailyQuoteData | null>(null);
   const birthdayProfile = useContext(BirthdayPersonContext);
   const [assessments, setAssessments] = useState<Assessment[]>([]);
   const [assessment, setAssessment] = useState<Assessment | null>(null);
   const [personalInvitations, setPersonalInvitations] = useState<PersonalEvent[]>([]);
   const personalRequest = useRef(0);
-  const [details, setDetails] = useState<EventDetails | null>(null);
+  const [openedDetails, setDetails] = useState<{ details: EventDetails; date: string } | null>(null);
   const [personalEvents, setPersonalEvents] = useState<PersonalEvent[]>([]);
   const [personalEvent, setPersonalEvent] = useState<PersonalEvent | null>(null);
   const [personalError, setPersonalError] = useState("");
@@ -97,11 +96,16 @@ export default function DashboardV2() {
       {},
     ),
     [notes, setNotes] = useState<Record<string, string>>({}),
-    [chinaMode, setChinaMode] = useState(false),
-    [loading, setLoading] = useState(true);
+    [chinaMode, setChinaMode] = useState(false);
+  const { identity } = useProfileIdentity(person?.id ?? "");
+  const [attempt, setAttempt] = useState(0);
+  const [dayLoad, setDayLoad] = useState<{ key: string; error: boolean } | null>(null);
   const clock = useVisibleClock();
   const [initialNow] = useState(() => new Date());
   const now = useMemo(() => clock === null ? initialNow : new Date(clock), [clock, initialNow]);
+  const todayKey = dateKey(now);
+  const requestKey = `${todayKey}:${attempt}`;
+  const loading = dayLoad?.key !== requestKey;
   const openingScroll = birthdayProfile === undefined ? "pending" : birthdayProfile?.id === person?.id && isBirthdayToday(birthdayProfile?.birthday, now) ? "top" : "focus";
   const refreshPersonalEvents = useCallback(async (signal?: AbortSignal) => {
     const revision = ++personalRequest.current;
@@ -123,72 +127,75 @@ export default function DashboardV2() {
     document.addEventListener("visibilitychange", refresh);
     return () => { controller.abort(); clearInterval(timer); window.removeEventListener("focus", refresh); document.removeEventListener("visibilitychange", refresh); };
   }, [refreshPersonalEvents]);
-  const loadProfile = async (id: string) => {
-    const response = await fetchSharedRead(`/api/profile/settings?personId=${encodeURIComponent(id)}`);
-    if (!response.ok) return;
-    const data = await response.json();
-    setPreferences(data.preferences ?? {});
-    setNotes(data.notes ?? {});
-    setChinaMode(data.chinaMode === true);
-  };
-  const loadAttendance = async () => {
+  const loadAttendance = async (signal: AbortSignal) => {
     const clock = new Date();
     const clockDate = dateKey(clock);
     const clockTime = `${String(clock.getHours()).padStart(2,"0")}:${String(clock.getMinutes()).padStart(2,"0")}`;
-    const response = await fetch(`/api/attendance?date=${encodeURIComponent(clockDate)}&time=${encodeURIComponent(clockTime)}`, { cache: "no-store" });
+    const response = await fetch(`/api/attendance?date=${encodeURIComponent(clockDate)}&time=${encodeURIComponent(clockTime)}`, { cache: "no-store", signal });
     if (response.ok) {
       const reports = (await response.json()).reports ?? [];
-      setAttendanceReports(current => JSON.stringify(current) === JSON.stringify(reports) ? current : reports);
+      if (!signal.aborted) setAttendanceReports(current => JSON.stringify(current) === JSON.stringify(reports) ? current : reports);
     }
   };
   useEffect(() => {
-    let cancelled=false;
-    const today=dateKey(new Date());
-    const seminarRequest=fetch("/api/seminars",{cache:"no-store"})
-      .then(response=>response.ok?response.json():{lists:[]})
-      .catch(()=>({lists:[]}));
+    const controller = new AbortController();
+    const { signal } = controller;
     void (async()=>{
       try{
         const authResponse=await fetchAuthSession();
-        if(!authResponse.ok){window.location.replace("/login");return;}
+        if (signal.aborted) return;
+        if (authResponse.status === 401) { window.location.replace("/login"); return; }
+        if (!authResponse.ok) throw new Error("Не удалось проверить вход");
         const auth=await authResponse.json();
+        if (signal.aborted) return;
         const current=auth.person as {id:string;name:string;role?:Person["role"]};
         if(!current?.id){window.location.replace("/login");return;}
         localStorage.setItem(PERSON_KEY,current.id);
-        const profileRequest = loadProfile(current.id).catch(() => undefined);
-        const [s,seminarData,personalData,slotData]=await Promise.all([
-          fetch(`/api/schedule?date=${today}&personId=${encodeURIComponent(current.id)}`,{cache:"no-store"}).then(r=>r.json()),
-          seminarRequest,
-          fetch("/api/personal-events", {cache:"no-store"}).then(async r=>{if(!r.ok)throw new Error();return r.json()}).catch(()=>({events:[],failed:true})),
-          fetch(`/api/individual-slots?from=${today}&to=${today}`, {cache:"no-store"}).then(r=>r.ok?r.json():({slots:[]})).catch(()=>({slots:[]})),
+        const profileRequest = fetchSharedRead(`/api/profile/settings?personId=${encodeURIComponent(current.id)}`)
+          .then(response => response.ok ? response.json() : null).catch(() => null);
+        const [s,seminarData,slotData,quote,profile]=await Promise.all([
+          fetch(`/api/schedule?date=${todayKey}&personId=${encodeURIComponent(current.id)}`,{cache:"no-store",signal}).then(async response => {
+            if (!response.ok) throw new Error("Не удалось загрузить расписание");
+            const data = await response.json();
+            if (!data.schedule) throw new Error("Расписание недоступно");
+            return data;
+          }),
+          fetch("/api/seminars",{cache:"no-store",signal}).then(response=>response.ok?response.json():{lists:[]}).catch(()=>({lists:[]})),
+          fetch(`/api/individual-slots?from=${todayKey}&to=${todayKey}`, {cache:"no-store",signal}).then(r=>r.ok?r.json():({slots:[]})).catch(()=>({slots:[]})),
+          loadDashboardDailyQuote(todayKey),
           profileRequest,
+          refreshPersonalEvents(signal),
         ]);
-        if(cancelled)return;
+        if (signal.aborted) return;
+        if (profile) {
+          setPreferences(profile.preferences ?? {});
+          setNotes(profile.notes ?? {});
+          setChinaMode(profile.chinaMode === true);
+        }
         setPerson({id:current.id,name:current.name,active:true,role:current.role,createdAt:""});
+        setDailyQuote(quote);
         setSchedule(s.schedule??null);
         setAssessments(s.assessments??[]);
         setIndividuals((s.individualLessons ?? []).filter((lesson: IndividualLesson) => lesson.personId === current.id));
         setRehearsals(s.rehearsals??[]);
         setSeminars(seminarData.lists??[]);
-        setPersonalEvents(personalData.events??[]);
-        setPersonalInvitations(personalData.invitations??[]);
         setBookedSlots((slotData.slots??[]).filter((slot:IndividualSlot)=>slot.studentIds?.includes(current.id) || slot.studentId===current.id));
-        if(personalData.failed)setPersonalError("Не удалось загрузить личные события");
-        void loadAttendance();
-      }finally{
-        if(!cancelled)setLoading(false);
+        setDayLoad({ key: requestKey, error: false });
+      } catch {
+        if (!signal.aborted) setDayLoad({ key: requestKey, error: true });
       }
     })();
-    return()=>{cancelled=true};
-  }, []);
+    return () => controller.abort();
+  }, [requestKey, todayKey, refreshPersonalEvents]);
   useEffect(() => {
     if (!person?.id) return;
-    const t = setInterval(() => { if (!document.hidden) void loadAttendance(); }, 60000);
-    return () => clearInterval(t);
-  }, [person?.id]);
-  const today = todayIndex(),
-    week = schedule ? Math.max(1, datePosition(schedule, dateKey(now)).week) : 1,
-    todayKey = dateKey(today >= 0 ? dayDate(today) : now);
+    const controller = new AbortController();
+    const refresh = () => { if (!document.hidden) void loadAttendance(controller.signal).catch(() => {}); };
+    refresh();
+    const t = setInterval(refresh, 60000);
+    return () => { controller.abort(); clearInterval(t); };
+  }, [person?.id, todayKey]);
+  const { week, day: today } = schedule ? datePosition(schedule, todayKey) : { week: 1, day: 0 };
   const entranceRoot = useRef<HTMLElement>(null);
   const tasksRevealReady = useEntranceComplete(entranceRoot, todayKey, !loading && Boolean(person));
   const groups = useMemo(
@@ -304,13 +311,18 @@ export default function DashboardV2() {
         detail="Собираем пары, семинары и личные занятия."
       />
     );
+  if (dayLoad?.error) return <main className="dashboard-v2"><div className="dashboard-empty" role="alert">
+    <h1>Не удалось загрузить расписание</h1>
+    <button className="admin-secondary" type="button" onClick={() => setAttempt(value => value + 1)}>Повторить</button>
+  </div></main>;
+  const details = openedDetails?.details;
   if (!person) return <LoadingState screen label="Проверяем вход" detail="Подтверждаем Telegram-сессию."/>;
   return (
     <main ref={entranceRoot} className="dashboard-v2">
       {assessment&&<AssessmentDetails key={assessment.id} assessment={assessment} onClose={()=>setAssessment(null)} onChange={item=>setAssessments(current=>current.map(value=>value.id===item.id?item:value))}/>}
       {personalError&&<p className="admin-error" role="alert">{personalError}</p>}
       {personalEvent&&<PersonalEventEditor date={personalEvent.date} event={personalEvent} personId={person.id} onClose={()=>setPersonalEvent(null)} onSaved={()=>void refreshPersonalEvents()}/>}
-      {details && <EventDialog title={details.type === "lesson" ? details.item.class : details.item.subject} eyebrow={details.type === "rehearsal" ? "РЕПЕТИЦИЯ" : "ЗАНЯТИЕ"} onClose={()=>setDetails(null)}><EventDetailsContent details={details} lessonDate={todayKey} creatorId={person.id} personName={person.name}/>{details.type === "rehearsal" && details.item.creatorId === person.id && <Link className="admin-secondary" href={`/schedule/rehearsals/new?edit=${encodeURIComponent(details.item.id)}`}>Редактировать репетицию</Link>}</EventDialog>}
+      {details && openedDetails && <EventDialog title={details.type === "lesson" ? details.item.class : details.item.subject} eyebrow={details.type === "rehearsal" ? "РЕПЕТИЦИЯ" : "ЗАНЯТИЕ"} onClose={()=>setDetails(null)}><EventDetailsContent details={details} lessonDate={openedDetails.date} creatorId={person.id} personName={person.name}/></EventDialog>}
       <style jsx global>{`
         .dashboard-v2 {
           width: min(calc(100% - 28px), 980px);
@@ -602,11 +614,12 @@ export default function DashboardV2() {
           }
         }
       `}</style>
+      <div className="dashboard-workspace">
       <div className="dashboard-sticky-region">
       <header data-dashboard-header className="dashboard-v2-head">
         <div>
           <p className="dashboard-kicker">214Р</p>
-          <h1>{nightText ?? `Привет, ${person.name.split(" ")[0]}.`}</h1>
+          <h1>{nightText ?? "Сегодня"}</h1>
           <p>
             {new Intl.DateTimeFormat("ru-RU", {
               weekday: "long",
@@ -615,29 +628,44 @@ export default function DashboardV2() {
             }).format(now)}
           </p>
         </div>
+        <div className="dashboard-header-actions">
+          <DashboardUpdates invitations={personalInvitations.length} announcements={announcementSummary}/>
+          <Link href="/settings" className="dashboard-profile-link" aria-label="Профиль и настройки" title={person.name}>
+            <PersonAvatar id={person.id} name={person.name} version={identity?.avatarVersion}/>
+          </Link>
+        </div>
       </header>
+      <div className="dashboard-day">
       <BirthdayGreeting person={person} now={now}/>
-      <DashboardAnnouncements personId={person.id} />
-      <PersonalEventInvitations items={personalInvitations} onResponded={id => {setPersonalInvitations(items=>items.filter(item=>item.id!==id)); void refreshPersonalEvents();}}/>
+      <ScholarshipBadge date={todayKey}/>
+      <div id="dashboard-announcements" className="dashboard-updates-target" tabIndex={-1} aria-label="Объявления">
+        <DashboardAnnouncements personId={person.id} onSummary={setAnnouncementSummary}/>
+      </div>
+      {personalInvitations.length > 0 && <div id="dashboard-invitations" className="dashboard-updates-target" tabIndex={-1} aria-label="Приглашения на события">
+        <PersonalEventInvitations items={personalInvitations} onResponded={id => {setPersonalInvitations(items=>items.filter(item=>item.id!==id)); void refreshPersonalEvents();}}/>
+      </div>}
 
       <DayTimeline events={events} date={todayKey} week={week} currentMinute={currentMin} notes={notes} openingScroll={openingScroll} onOpen={event => {
         if (event.kind === "exam" || event.kind === "credit") setAssessment(assessments.find(item => `assessment-${item.id}` === event.key) ?? null);
         if (event.kind === "personal") setPersonalEvent(personalEvents.find(item => `personal-${item.id}` === event.key) ?? null);
         if (event.kind === "group") {
           const item = groups.find(item => noteKey(todayKey, item.timeStart, item.class) === event.key);
-          if (item) setDetails({type:"lesson",item});
+          if (item) setDetails({ details: { type: "lesson", item }, date: todayKey });
         }
         if (event.kind === "individual") {
           const item = individuals.find(item => item.id === event.key);
-          if (item) setDetails({type:"individual",item:{...item,personName:person.name}});
+          if (item) setDetails({ details: { type: "individual", item: { ...item, personName: person.name } }, date: todayKey });
         }
         if (event.kind === "rehearsal") {
           const source = events.find(item => item.key === event.key);
           const item = rehearsals.find(item => item.id === source?.rehearsalId);
-          if (item) setDetails({type:"rehearsal",item});
+          if (item) setDetails({ details: { type: "rehearsal", item }, date: todayKey });
         }
       }}/>
-      <TasksBlock key={person.id} revealReady={tasksRevealReady} date={todayKey}/>
+      </div>
+      <div className="dashboard-task-panel">
+        <TasksBlock key={person.id} revealReady={tasksRevealReady} date={todayKey}/>
+      </div>
       </div>
       <section className="dashboard-seminars">
         <div className="dashboard-section-head">
@@ -671,9 +699,13 @@ export default function DashboardV2() {
           </div>
         )}
       </section>
-      <DashboardAssessmentsButton/>
-      <DashboardParodyButton/>
-      <DashboardArchiveButton/>
+      <div className="dashboard-shortcuts">
+        <DashboardParodyButton/>
+        <DashboardAssessmentsButton/>
+        <DashboardArchiveButton/>
+        <DashboardDailyQuote quote={dailyQuote?.date === todayKey ? dailyQuote : null}/>
+      </div>
+      </div>
     </main>
   );
 }
